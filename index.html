@@ -2,142 +2,208 @@
 <html lang="zh-TW">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>長照專業整合管理系統 (All-in-One)</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>長照專業整合管理系統 - 輔具新制</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     
     <!-- React 核心 -->
-    <script src="https://unpkg.com/react@18.3.1/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/react@18.3.1/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18.3.1/umd/react-dom.development.js"></script>
     
     <!-- Babel -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
     
+    <script>
+        Babel.registerPreset('classic-react', {
+            presets: [
+                [Babel.availablePresets['react'], { runtime: 'classic' }]
+            ]
+        });
+    </script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['-apple-system', 'BlinkMacSystemFont', '"SF Pro TC"', '"SF Pro Text"', '"PingFang TC"', 'Helvetica', 'Arial', 'sans-serif'],
+                    },
+                    colors: {
+                        apple: {
+                            bg: '#f5f5f7',
+                            card: 'rgba(255, 255, 255, 0.75)',
+                            blue: '#007aff',
+                            blueHover: '#0062cc',
+                            text: '#1d1d1f',
+                            textSecondary: '#86868b',
+                            border: 'rgba(0, 0, 0, 0.05)',
+                        }
+                    },
+                    boxShadow: {
+                        'apple': '0 4px 24px -6px rgba(0, 0, 0, 0.04), 0 2px 8px -2px rgba(0, 0, 0, 0.02)',
+                        'apple-lg': '0 10px 40px -10px rgba(0,0,0,0.08), 0 4px 12px -4px rgba(0,0,0,0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+
     <style>
         body {
-            font-family: 'Noto Sans TC', 'Microsoft JhengHei', sans-serif;
-            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
-            background-attachment: fixed;
+            background-color: #f5f5f7;
+            color: #1d1d1f;
+            -webkit-font-smoothing: antialiased;
+            -moz-osx-font-smoothing: grayscale;
         }
-        /* 自定義滾動條 */
+
         ::-webkit-scrollbar { width: 6px; height: 6px; }
         ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(156, 163, 175, 0.5); border-radius: 3px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(107, 114, 128, 0.8); }
+        ::-webkit-scrollbar-thumb { background: rgba(0, 0, 0, 0.15); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(0, 0, 0, 0.25); }
 
-        .glass-card {
+        .apple-glass {
             background: rgba(255, 255, 255, 0.85);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
+            backdrop-filter: blur(24px);
+            -webkit-backdrop-filter: blur(24px);
             border: 1px solid rgba(255, 255, 255, 0.6);
-            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
-        }
-        
-        .animate-fade-in {
-            animation: fadeIn 0.4s ease-out;
-        }
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px); }
-            to { opacity: 1; transform: translateY(0); }
+            box-shadow: 0 4px 24px -6px rgba(0, 0, 0, 0.04);
         }
 
-        /* 確保簽名板在觸控設備上不會觸發滾動 */
-        .signature-canvas {
-            touch-action: none;
+        .apple-input {
+            appearance: none;
+            background-color: rgba(0, 0, 0, 0.03);
+            border: 1px solid transparent;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 15px;
+            transition: all 0.2s cubic-bezier(0.25, 0.1, 0.25, 1);
         }
+        .apple-input:focus {
+            outline: none;
+            background-color: #fff;
+            border-color: #007aff;
+            box-shadow: 0 0 0 3px rgba(0, 122, 255, 0.15);
+        }
+        .apple-input:disabled {
+            background-color: rgba(0,0,0,0.06);
+            color: rgba(0,0,0,0.4);
+            cursor: not-allowed;
+        }
+
+        .apple-checkbox {
+            appearance: none;
+            background-color: #fff;
+            margin: 0;
+            font: inherit;
+            color: currentColor;
+            width: 1.15em;
+            height: 1.15em;
+            border: 1.5px solid #d1d5db;
+            border-radius: 0.25em;
+            display: grid;
+            place-content: center;
+            transition: all 0.2s ease-in-out;
+        }
+        .apple-checkbox::before {
+            content: "";
+            width: 0.65em;
+            height: 0.65em;
+            transform: scale(0);
+            transition: 120ms transform ease-in-out;
+            box-shadow: inset 1em 1em white;
+            background-color: transparent;
+            transform-origin: center;
+            clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+        }
+        .apple-checkbox:checked {
+            background-color: #007aff;
+            border-color: #007aff;
+        }
+        .apple-checkbox:checked::before {
+            transform: scale(1);
+        }
+
+        .animate-spring-up { animation: springUp 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+        .animate-fade-in { animation: fadeIn 0.4s ease-out both; }
+        @keyframes springUp { 0% { opacity: 0; transform: translateY(20px) scale(0.98); } 100% { opacity: 1; transform: translateY(0) scale(1); } }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+        .active-scale:active { transform: scale(0.96); }
+        .signature-canvas { touch-action: none; }
     </style>
 </head>
 <body>
     <div id="root"></div>
 
-    <!-- React Application -->
-    <script type="text/babel">
+    <script type="text/babel" data-presets="env,classic-react">
         const { useState, useEffect, useMemo, useRef } = React;
         const { createRoot } = ReactDOM;
 
-        // ==========================================
-        //  圖示庫 (內建 SVG，不依賴外部腳本)
-        // ==========================================
-        const IconBase = ({ children, size = 24, className = "", ...props }) => (
-            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={`lucide ${className}`} {...props}>
-                {children}
-            </svg>
+        const IconBase = ({ children, size = 22, className = "", strokeWidth="1.5", ...props }) => (
+            <svg xmlns="http://www.w3.org/2000/svg" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} {...props}>{children}</svg>
         );
 
         const Calendar = (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></IconBase>;
         const Car = (props) => <IconBase {...props}><path d="M19 17h2c.6 0 1-.4 1-1v-3c0-.9-.7-1.7-1.5-1.9C18.7 10.6 16 10 16 10s-1.3-1.4-2.2-2.3c-.5-.4-1.1-.7-1.8-.7H5c-.6 0-1.1.4-1.4.9l-1.4 2.9A3.7 3.7 0 0 0 2 12v4c0 .6.4 1 1 1h2"/><circle cx="7" cy="17" r="2"/><path d="M9 17h6"/><circle cx="17" cy="17" r="2"/></IconBase>;
-        const ClipboardList = (props) => <IconBase {...props}><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></IconBase>;
         const Plus = (props) => <IconBase {...props}><path d="M5 12h14"/><path d="M12 5v14"/></IconBase>;
         const Trash2 = (props) => <IconBase {...props}><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></IconBase>;
         const Clock = (props) => <IconBase {...props}><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></IconBase>;
         const MapPin = (props) => <IconBase {...props}><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></IconBase>;
-        const User = (props) => <IconBase {...props}><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></IconBase>;
         const Settings = (props) => <IconBase {...props}><path d="M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.47a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z"/><circle cx="12" cy="12" r="3"/></IconBase>;
         const X = (props) => <IconBase {...props}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></IconBase>;
-        const CalendarDays = (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="M8 14h.01"/><path d="M12 14h.01"/><path d="M16 14h.01"/><path d="M8 18h.01"/><path d="M12 18h.01"/><path d="M16 18h.01"/></IconBase>;
         const Pencil = (props) => <IconBase {...props}><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/></IconBase>;
         const CalendarCheck = (props) => <IconBase {...props}><rect width="18" height="18" x="3" y="4" rx="2" ry="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><path d="m9 16 2 2 4-4"/></IconBase>;
         const Plane = (props) => <IconBase {...props}><path d="M2 12h5"/><path d="M5.45 5.11 2 12v6c0 .6.4 1 1 1h16c.6 0 1-.4 1-1v-6c0-3.32-2.69-6-6-6-1.66 0-3.16.68-4.24 1.76L5.45 5.11Z"/></IconBase>;
         const ListTodo = (props) => <IconBase {...props}><rect x="3" y="6" width="6" height="6" rx="1"/><path d="m3 17 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/></IconBase>;
         const Package = (props) => <IconBase {...props}><path d="m7.5 4.27 9 5.15"/><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></IconBase>;
-        const Menu = (props) => <IconBase {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></IconBase>;
+        const MenuIcon = (props) => <IconBase {...props}><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="18" y2="18"/></IconBase>;
         const Stethoscope = (props) => <IconBase {...props}><path d="M4.8 2.3A.3.3 0 1 0 5 2H4a2 2 0 0 0-2 2v5a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6V4a2 2 0 0 0-2-2h-1a.2.2 0 1 0 .3.3"/><path d="M8 15v1a6 6 0 0 0 6 6v0a6 6 0 0 0 6-6v-4"/><circle cx="20" cy="10" r="2"/></IconBase>;
         const Activity = (props) => <IconBase {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></IconBase>;
-        const Users = (props) => <IconBase {...props}><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></IconBase>;
         const FileText = (props) => <IconBase {...props}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></IconBase>;
         const Eraser = (props) => <IconBase {...props}><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></IconBase>;
-        const Upload = (props) => <IconBase {...props}><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></IconBase>;
-
-        // ==========================================
-        //  共用元件 (Shared Components)
-        // ==========================================
 
         const Button = ({ children, onClick, variant = 'primary', className = '', disabled, ...props }) => {
-            const baseStyle = "px-4 py-2 rounded-lg font-medium transition-all duration-200 flex items-center justify-center gap-2 active:scale-95";
+            const baseStyle = "px-5 py-2.5 rounded-full font-medium transition-all duration-300 flex items-center justify-center gap-2 active-scale text-sm";
             const variants = {
-                primary: "bg-teal-600 text-white hover:bg-teal-700 shadow-md hover:shadow-lg",
-                secondary: "bg-white text-gray-700 border border-gray-300 hover:bg-gray-50 shadow-sm",
-                danger: "bg-red-50 text-red-600 hover:bg-red-100 border border-red-200",
-                ghost: "text-gray-500 hover:bg-gray-100 hover:text-gray-700",
-                google: "bg-blue-600 text-white hover:bg-blue-700 shadow-sm",
-                indigo: "bg-indigo-600 text-white hover:bg-indigo-700 shadow-md hover:shadow-lg",
+                primary: "bg-apple-blue text-white hover:bg-apple-blueHover shadow-sm",
+                secondary: "bg-gray-100 text-gray-800 hover:bg-gray-200 border border-gray-200/50",
+                danger: "bg-red-50 text-red-600 hover:bg-red-100",
+                ghost: "text-apple-blue hover:bg-blue-50",
                 icon: "p-2 hover:bg-gray-100 rounded-full text-gray-500 aspect-square"
             };
-
-            return (
-                <button type="button" onClick={onClick} disabled={disabled} className={`${baseStyle} ${variants[variant]} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`} {...props}>
-                    {children}
-                </button>
-            );
+            return <button type="button" onClick={onClick} disabled={disabled} className={`${baseStyle} ${variants[variant]} ${disabled ? 'opacity-50 cursor-not-allowed' : ''} ${className}`} {...props}>{children}</button>;
         };
 
         const Card = ({ children, className = '', noPadding = false }) => (
-            <div className={`glass-card rounded-xl overflow-hidden ${noPadding ? '' : 'p-6'} ${className}`}>
-                {children}
-            </div>
+            <div className={`apple-glass rounded-[28px] overflow-hidden ${noPadding ? '' : 'p-6 sm:p-7'} ${className}`}>{children}</div>
         );
 
         const Modal = ({ title, onClose, children, fullWidth = false }) => (
-            <div className="fixed inset-0 bg-black/40 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
-                <div className={`bg-white rounded-xl shadow-2xl w-full ${fullWidth ? 'max-w-4xl' : 'max-w-md'} overflow-hidden transform transition-all scale-100 flex flex-col max-h-[90vh]`}>
-                    <div className="bg-gray-50 px-4 py-3 border-b border-gray-200 flex justify-between items-center shrink-0">
-                        <h3 className="font-bold text-gray-700 text-lg">{title}</h3>
-                        <button onClick={onClose} className="text-gray-400 hover:text-gray-600 transition-colors p-1">
-                            <X size={24} />
-                        </button>
+            <div className="fixed inset-0 bg-black/20 backdrop-blur-sm flex items-center justify-center z-50 p-4 animate-fade-in">
+                <div className={`bg-white/95 backdrop-blur-xl rounded-[32px] shadow-apple-lg w-full ${fullWidth ? 'max-w-4xl' : 'max-w-md'} overflow-hidden transform transition-all flex flex-col max-h-[90vh] animate-spring-up border border-white/50`}>
+                    <div className="px-6 py-5 flex justify-between items-center shrink-0 border-b border-gray-100/50">
+                        <h3 className="font-semibold text-gray-900 text-xl tracking-tight">{title}</h3>
+                        <button onClick={onClose} className="bg-gray-100 hover:bg-gray-200 text-gray-500 rounded-full p-1.5 transition-colors"><X size={20} /></button>
                     </div>
-                    <div className="p-4 overflow-y-auto flex-1">
-                        {children}
-                    </div>
+                    <div className="px-6 py-6 overflow-y-auto flex-1 custom-scrollbar">{children}</div>
                 </div>
             </div>
         );
 
-        // ==========================================
-        //  簽名板元件 (Signature Pad)
-        // ==========================================
+        const Label = ({ children }) => <label className="block text-[11px] font-semibold text-apple-textSecondary mb-1.5 uppercase tracking-wider">{children}</label>;
+
+        const SegmentedControl = ({ options, value, onChange }) => (
+            <div className="flex bg-gray-100/80 p-1 rounded-[14px]">
+                {options.map(opt => (
+                    <button key={opt.value} onClick={() => onChange(opt.value)} type="button" className={`flex-1 py-1.5 px-3 rounded-xl text-sm font-medium transition-all duration-300 ${value === opt.value ? 'bg-white shadow-sm text-gray-900' : 'text-gray-500 hover:text-gray-700'}`}>
+                        {opt.label}
+                    </button>
+                ))}
+            </div>
+        );
+
         const SignaturePad = ({ onSave, onCancel }) => {
             const canvasRef = useRef(null);
             const [isDrawing, setIsDrawing] = useState(false);
@@ -145,100 +211,42 @@
             useEffect(() => {
                 const canvas = canvasRef.current;
                 const ctx = canvas.getContext('2d');
-                
-                ctx.lineWidth = 10; 
+                ctx.lineWidth = 6; 
                 ctx.lineCap = 'round';
                 ctx.lineJoin = 'round';
-                ctx.strokeStyle = '#0f172a';
+                ctx.strokeStyle = '#1d1d1f';
             }, []);
 
             const getCoordinates = (e) => {
                 const canvas = canvasRef.current;
                 const rect = canvas.getBoundingClientRect();
-                
-                let clientX = e.clientX;
-                let clientY = e.clientY;
-                
-                if (e.touches && e.touches.length > 0) {
-                    clientX = e.touches[0].clientX;
-                    clientY = e.touches[0].clientY;
-                }
-
-                const scaleX = canvas.width / rect.width;
-                const scaleY = canvas.height / rect.height;
-
-                return {
-                    x: (clientX - rect.left) * scaleX,
-                    y: (clientY - rect.top) * scaleY
-                };
+                let clientX = e.clientX, clientY = e.clientY;
+                if (e.touches && e.touches.length > 0) { clientX = e.touches[0].clientX; clientY = e.touches[0].clientY; }
+                const scaleX = canvas.width / rect.width, scaleY = canvas.height / rect.height;
+                return { x: (clientX - rect.left) * scaleX, y: (clientY - rect.top) * scaleY };
             };
 
-            const startDrawing = (e) => {
-                e.preventDefault(); 
-                setIsDrawing(true);
-                const { x, y } = getCoordinates(e);
-                const ctx = canvasRef.current.getContext('2d');
-                ctx.beginPath();
-                ctx.moveTo(x, y);
-            };
-
-            const draw = (e) => {
-                if (!isDrawing) return;
-                e.preventDefault(); 
-                const { x, y } = getCoordinates(e);
-                const ctx = canvasRef.current.getContext('2d');
-                ctx.lineTo(x, y);
-                ctx.stroke();
-            };
-
-            const stopDrawing = () => {
-                setIsDrawing(false);
-            };
-
-            const clearCanvas = () => {
-                const canvas = canvasRef.current;
-                const ctx = canvas.getContext('2d');
-                ctx.clearRect(0, 0, canvas.width, canvas.height);
-            };
-
-            const handleSave = () => {
-                const dataUrl = canvasRef.current.toDataURL('image/png');
-                onSave(dataUrl);
-            };
+            const startDrawing = (e) => { e.preventDefault(); setIsDrawing(true); const { x, y } = getCoordinates(e); const ctx = canvasRef.current.getContext('2d'); ctx.beginPath(); ctx.moveTo(x, y); };
+            const draw = (e) => { if (!isDrawing) return; e.preventDefault(); const { x, y } = getCoordinates(e); const ctx = canvasRef.current.getContext('2d'); ctx.lineTo(x, y); ctx.stroke(); };
+            const stopDrawing = () => setIsDrawing(false);
+            const clearCanvas = () => { const canvas = canvasRef.current; const ctx = canvas.getContext('2d'); ctx.clearRect(0, 0, canvas.width, canvas.height); };
+            const handleSave = () => onSave(canvasRef.current.toDataURL('image/png'));
 
             return (
-                <Modal title="📝 準備匯出 Word - 請在此簽名" onClose={onCancel} fullWidth>
-                    <div className="flex flex-col h-full gap-4">
-                        <div className="bg-yellow-50 border-l-4 border-yellow-400 p-3 text-yellow-800 text-sm rounded">
-                            提示：支援手指或觸控筆。簽名區域已放大，請安心簽署。
+                <Modal title="文件簽署" onClose={onCancel} fullWidth>
+                    <div className="flex flex-col h-full gap-5">
+                        <div className="bg-blue-50/50 border border-blue-100 p-3 text-apple-blue text-sm rounded-[16px] text-center font-medium">
+                            請在下方區域簽名，支援觸控與滑鼠操作
                         </div>
-                        
-                        <div className="flex-1 w-full border-2 border-gray-300 rounded-xl bg-white shadow-inner relative overflow-hidden signature-canvas min-h-[300px] md:min-h-[400px]">
-                            <canvas
-                                ref={canvasRef}
-                                width={1200}
-                                height={600}
-                                className="w-full h-full cursor-crosshair touch-none"
-                                onMouseDown={startDrawing}
-                                onMouseMove={draw}
-                                onMouseUp={stopDrawing}
-                                onMouseOut={stopDrawing}
-                                onTouchStart={startDrawing}
-                                onTouchMove={draw}
-                                onTouchEnd={stopDrawing}
-                            />
-                            <div className="absolute bottom-4 right-4 text-gray-300 pointer-events-none select-none font-bold text-2xl opacity-50">
-                                簽名區
-                            </div>
+                        <div className="flex-1 w-full border border-gray-200 rounded-[20px] bg-white shadow-inner relative overflow-hidden signature-canvas min-h-[300px] md:min-h-[400px]">
+                            <canvas ref={canvasRef} width={1200} height={600} className="w-full h-full cursor-crosshair touch-none" onMouseDown={startDrawing} onMouseMove={draw} onMouseUp={stopDrawing} onMouseOut={stopDrawing} onTouchStart={startDrawing} onTouchMove={draw} onTouchEnd={stopDrawing}/>
+                            <div className="absolute bottom-6 right-6 text-gray-100 pointer-events-none select-none font-bold text-4xl tracking-widest">簽名區</div>
                         </div>
-
-                        <div className="flex justify-between items-center mt-2 shrink-0">
+                        <div className="flex justify-between items-center shrink-0">
                             <Button variant="danger" onClick={clearCanvas}><Eraser size={18}/> 清除重簽</Button>
                             <div className="flex gap-3">
                                 <Button variant="secondary" onClick={onCancel}>取消</Button>
-                                <Button onClick={handleSave} variant="indigo" className="text-lg py-3 px-6">
-                                    確認並產生 Word 檔
-                                </Button>
+                                <Button onClick={handleSave} className="px-8">確認並匯出 Word</Button>
                             </div>
                         </div>
                     </div>
@@ -246,123 +254,16 @@
             );
         };
 
-        // ==========================================
-        //  資料庫常數 (Constants)
-        // ==========================================
-
         const CMS_LEVEL_ALLOWANCES = { 2: 10020, 3: 15460, 4: 18580, 5: 24100, 6: 28070, 7: 32090, 8: 36180 };
         const RESPITE_ALLOWANCES = { 2: 32340, 3: 32340, 4: 32340, 5: 32340, 6: 32340, 7: 48510, 8: 48510 };
-
-        // 嘉義市各區里別資料
         const CHIAYI_VILLAGES = {
-            '東區': [
-                '王田里', '東川里', '鹿寮里', '長竹里', '後庄里', '新店里', '圳頭里', '頂庄里', '盧厝里', '蘭潭里', '文雅里',
-                '中山里', '中央里', '太平里', '東興里', '朝陽里', '民族里', '華南里', '過溝里',
-                '內安里(安寮里)', '芳安里', '芳草里', '宣信里', '新開里', '興村里', '興安里', '興南里', '興仁里', '豐年里', '頂寮里', '安業里',
-                '中庄里', '北門里', '後湖里', '荖藤里', '義教里', '仁義里', '林森里'
-            ],
-            '西區': [
-                '導明里', '自強里', '翠岱里', '致遠里', '美源里', '福民里', '湖內里', '光路里', '車店里', '獅子里', '紅瓦里',
-                '保安里', '新厝里', '北湖里', '下埤里', '竹村里', '大溪里', '鳥岫里(保福里)', '合雲里(保生里)', '北新里',
-                '書院里', '新西里', '培元里', '垂楊里', '車店里(部分)', '西榮里', '國華里', '番社里',
-                '慶安里', '後驛里', '重興里', '新工里(福安里)', '香湖里', '湖邊里', '北榮里',
-                '竹圍里', '福全里', '西平里', '磚磘里', '港坪里', '頭港里', '劉厝里', '新富里', '文化里', '永和里'
-            ]
+            '東區': ['王田里', '東川里', '鹿寮里', '長竹里', '後庄里', '新店里', '圳頭里', '頂庄里', '盧厝里', '蘭潭里', '文雅里', '中山里', '中央里', '太平里', '東興里', '朝陽里', '民族里', '華南里', '過溝里', '內安里', '芳安里', '芳草里', '宣信里', '新開里', '興村里', '興安里', '興南里', '興仁里', '豐年里', '頂寮里', '安業里', '中庄里', '北門里', '後湖里', '荖藤里', '義教里', '仁義里', '林森里'],
+            '西區': ['導明里', '自強里', '翠岱里', '致遠里', '美源里', '福民里', '湖內里', '光路里', '車店里', '獅子里', '紅瓦里', '保安里', '新厝里', '北湖里', '下埤里', '竹村里', '大溪里', '鳥岫里', '合雲里', '北新里', '書院里', '新西里', '培元里', '垂楊里', '西榮里', '國華里', '番社里', '慶安里', '後驛里', '重興里', '新工里', '香湖里', '湖邊里', '北榮里', '竹圍里', '福全里', '西平里', '磚磘里', '港坪里', '頭港里', '劉厝里', '新富里', '文化里', '永和里']
         };
 
-        const SERVICE_DATA = [
-          {
-            category: "居家服務 (BA)", code: 'BA',
-            items: [
-              { id: "BA01", name: "基本身體照顧", price: 260, remotePrice: 310, unit: "次", level: -1 },
-              { id: "BA02", name: "基本日常照顧", price: 195, remotePrice: 235, unit: "次", level: -1 },
-              { id: "BA03", name: "測量生命徵象", price: 35, remotePrice: 40, unit: "次", level: -1 },
-              { id: "BA04", name: "協助進食或管灌", price: 130, remotePrice: 155, unit: "次", level: -1 },
-              { id: "BA05", name: "餐食照顧", price: 310, remotePrice: 370, unit: "次", level: -1 },
-              { id: "BA07", name: "協助沐浴及洗頭", price: 325, remotePrice: 385, unit: "次", level: -1 },
-              { id: "BA08", name: "足部照護", price: 500, remotePrice: 600, unit: "次", level: -1 },
-              { id: "BA09", name: "到宅沐浴車服務-第一型", price: 2200, remotePrice: 2640, unit: "次", level: 5 },
-              { id: "BA09a", name: "到宅沐浴車服務-第二型", price: 2500, remotePrice: 3000, unit: "次", level: 5 },
-              { id: "BA10", name: "翻身拍背", price: 155, remotePrice: 190, unit: "次", level: -1 },
-              { id: "BA11", name: "肢體關節活動", price: 195, remotePrice: 235, unit: "次", level: -1 },
-              { id: "BA12", name: "協助上(下)樓梯", price: 130, remotePrice: 155, unit: "次", level: -1 },
-              { id: "BA13", name: "陪同外出", price: 195, remotePrice: 235, unit: "30分", level: -1 },
-              { id: "BA14", name: "陪同就醫", price: 685, remotePrice: 825, unit: "1.5時", level: -1 },
-              { id: "BA15", name: "家務協助", price: 195, remotePrice: 235, unit: "次", level: -1 },
-              { id: "BA16", name: "代購代領或代送服務", price: 130, remotePrice: 155, unit: "次", level: -1 },
-              { id: "BA17a", name: "人工氣道管內分泌物抽吸", price: 75, remotePrice: 90, unit: "組", level: -1 },
-              { id: "BA17b", name: "口腔內分泌物抽吸", price: 65, remotePrice: 80, unit: "組", level: -1 },
-              { id: "BA17c", name: "尿管及鼻胃管之清潔與固定", price: 50, remotePrice: 60, unit: "組", level: -1 },
-              { id: "BA17d1", name: "血糖機驗血糖", price: 50, remotePrice: 60, unit: "組", level: -1 },
-              { id: "BA17d2", name: "甘油球通便", price: 50, remotePrice: 60, unit: "組", level: -1 },
-              { id: "BA17e", name: "依指示置入藥盒", price: 50, remotePrice: 60, unit: "組", level: -1 },
-              { id: "BA18", name: "安全看視", price: 200, remotePrice: 240, unit: "30分", level: -1 },
-              { id: "BA20", name: "陪伴服務", price: 175, remotePrice: 210, unit: "30分", level: -1 },
-              { id: "BA22", name: "巡視服務", price: 130, remotePrice: 160, unit: "次", level: -1 },
-              { id: "BA23", name: "協助洗頭", price: 200, remotePrice: 240, unit: "次", level: -1 },
-              { id: "BA24", name: "協助排泄", price: 220, remotePrice: 265, unit: "次", level: -1 },
-            ]
-          },
-          {
-            category: "日間照顧 (BB)", code: 'BB',
-            items: [
-              { id: "BB01", name: "日照(全日)-第一型", price: 675, remotePrice: 810, unit: "日", level: 2 },
-              { id: "BB02", name: "日照(半日)-第一型", price: 340, remotePrice: 405, unit: "半日", level: 2 },
-              { id: "BB03", name: "日照(全日)-第二型", price: 840, remotePrice: 1005, unit: "日", level: 3 },
-              { id: "BB04", name: "日照(半日)-第二型", price: 420, remotePrice: 505, unit: "半日", level: 3 },
-              { id: "BB05", name: "日照(全日)-第三型", price: 920, remotePrice: 1105, unit: "日", level: 4 },
-              { id: "BB06", name: "日照(半日)-第三型", price: 460, remotePrice: 555, unit: "半日", level: 4 },
-              { id: "BB07", name: "日照(全日)-第四型", price: 1045, remotePrice: 1255, unit: "日", level: 5 },
-              { id: "BB08", name: "日照(半日)-第四型", price: 525, remotePrice: 630, unit: "半日", level: 5 },
-              { id: "BB09", name: "日照(全日)-第五型", price: 1130, remotePrice: 1355, unit: "日", level: 6 },
-              { id: "BB10", name: "日照(半日)-第五型", price: 565, remotePrice: 680, unit: "半日", level: 6 },
-              { id: "BB11", name: "日照(全日)-第六型", price: 1210, remotePrice: 1450, unit: "日", level: 7 },
-              { id: "BB12", name: "日照(半日)-第六型", price: 605, remotePrice: 725, unit: "半日", level: 7 },
-              { id: "BB13", name: "日照(全日)-第七型", price: 1285, remotePrice: 1540, unit: "日", level: 8 },
-              { id: "BB14", name: "日照(半日)-第七型", price: 645, remotePrice: 770, unit: "半日", level: 8 },
-            ]
-          },
-          {
-            category: "家庭托顧 (BC)", code: 'BC',
-            items: [
-              { id: "BC01", name: "家托(全日)-第一型", price: 625, remotePrice: 750, unit: "日", level: 2 },
-              { id: "BC02", name: "家托(半日)-第一型", price: 315, remotePrice: 375, unit: "半日", level: 2 },
-              { id: "BC03", name: "家托(全日)-第二型", price: 760, remotePrice: 915, unit: "日", level: 3 },
-              { id: "BC04", name: "家托(半日)-第二型", price: 380, remotePrice: 460, unit: "半日", level: 3 },
-              { id: "BC05", name: "家托(全日)-第三型", price: 785, remotePrice: 945, unit: "日", level: 4 },
-              { id: "BC06", name: "家托(半日)-第三型", price: 395, remotePrice: 475, unit: "半日", level: 4 },
-              { id: "BC07", name: "家托(全日)-第四型", price: 880, remotePrice: 1055, unit: "日", level: 5 },
-              { id: "BC08", name: "家托(半日)-第四型", price: 440, remotePrice: 530, unit: "半日", level: 5 },
-              { id: "BC09", name: "家托(全日)-第五型", price: 960, remotePrice: 1155, unit: "日", level: 6 },
-              { id: "BC10", name: "家托(半日)-第五型", price: 480, remotePrice: 580, unit: "半日", level: 6 },
-              { id: "BC11", name: "家托(全日)-第六型", price: 980, remotePrice: 1180, unit: "日", level: 7 },
-              { id: "BC12", name: "家托(半日)-第六型", price: 490, remotePrice: 590, unit: "半日", level: 7 },
-              { id: "BC13", name: "家托(全日)-第七型", price: 1040, remotePrice: 1250, unit: "日", level: 8 },
-              { id: "BC14", name: "家托(半日)-第七型", price: 520, remotePrice: 625, unit: "半日", level: 8 },
-            ]
-          },
-          {
-            category: "喘息服務 (G碼)", code: 'G',
-            items: [
-              { id: "GA03", name: "日間照顧中心喘息服務-全日", price: 1250, remotePrice: 1500, unit: "日", level: -1 },
-              { id: "GA04", name: "日間照顧中心喘息服務-半日", price: 625, remotePrice: 750, unit: "半日", level: -1 },
-              { id: "GA05", name: "機構住宿式喘息服務", price: 2310, remotePrice: 2775, unit: "日", level: -1 },
-              { id: "GA06", name: "小規模多機能服務-夜間喘息", price: 2000, remotePrice: 2400, unit: "次", level: -1 },
-              { id: "GA07", name: "巷弄長照站喘息服務", price: 170, remotePrice: 205, unit: "小時", level: -1 },
-              { id: "GA09", name: "居家喘息服務", price: 770, remotePrice: 925, unit: "2小時", level: -1 },
-            ]
-          },
-          {
-            category: "社區式服務 (BD)", code: 'BD',
-            items: [
-              { id: "BD01", name: "社區式協助沐浴", price: 200, remotePrice: 240, unit: "次", level: -1 }, 
-              { id: "BD02", name: "社區式晚餐", price: 150, remotePrice: 180, unit: "次", level: -1 },
-              { id: "BD03", name: "社區式服務交通接送", price: 115, remotePrice: 140, unit: "趟", level: -1 },
-            ]
-          }
-        ];
-
+        // ★ 根據長照輔具新制PDF更新 F碼 列表 (E碼維持原規定不變)
         const LTC_DEVICES_DB = [
+          // E碼未修正，依原規定
           { id: 'EA01', name: 'EA01 馬桶增高器/便盆椅/沐浴椅', max: 1200, unit: '個' },
           { id: 'EB01', name: 'EB01 單支柺杖-不鏽鋼', max: 1000, unit: '支' },
           { id: 'EB02', name: 'EB02 單支柺杖-鋁製', max: 500, unit: '支' },
@@ -410,27 +311,37 @@
           { id: 'EH03', name: 'EH03 照顧床附加B(電動升降)', max: 5000, unit: '式' },
           { id: 'EH04', name: 'EH04 爬梯機(單趟)', max: 700, unit: '趟(租)' },
           { id: 'EH05', name: 'EH05 爬梯機(月)', max: 4000, unit: '月(租)' },
-          { id: 'FA01', name: 'FA01 固定式扶手', max: 150, unit: '10cm' },
-          { id: 'FA02', name: 'FA02 可動式扶手', max: 3600, unit: '支' },
-          { id: 'FA03', name: 'FA03 非固定斜坡板A', max: 3500, unit: '個' },
-          { id: 'FA04', name: 'FA04 非固定斜坡板B', max: 5000, unit: '個' },
-          { id: 'FA05', name: 'FA05 非固定斜坡板C', max: 10000, unit: '個' },
-          { id: 'FA06', name: 'FA06 固定式斜坡道', max: 10000, unit: '處' },
-          { id: 'FA07', name: 'FA07 和式地板拆除', max: 5000, unit: '處' },
-          { id: 'FA08', name: 'FA08 反光貼條/消光', max: 3000, unit: '處' },
-          { id: 'FA09', name: 'FA09 隔間', max: 600, unit: 'm²' },
-          { id: 'FA10', name: 'FA10 防滑措施', max: 3000, unit: '處' },
-          { id: 'FA11', name: 'FA11 門A款(修繕)', max: 7000, unit: '處' },
-          { id: 'FA12', name: 'FA12 門B款(加寬/高/新)', max: 10000, unit: '處' },
-          { id: 'FA13', name: 'FA13 水龍頭', max: 3000, unit: '處' },
-          { id: 'FA14', name: 'FA14 改善浴缸', max: 7000, unit: '處' },
-          { id: 'FA15', name: 'FA15 改善洗臉台', max: 3000, unit: '處' },
-          { id: 'FA16', name: 'FA16 改善馬桶', max: 5000, unit: '處' },
-          { id: 'FA17', name: 'FA17 壁掛式淋浴椅', max: 5000, unit: '個' },
-          { id: 'FA18', name: 'FA18 改善流理台', max: 15000, unit: '處' },
-          { id: 'FA19', name: 'FA19 改善抽油煙機', max: 1000, unit: '處' },
-          { id: 'FA20', name: 'FA20 特殊簡易洗槽', max: 2000, unit: '個' },
-          { id: 'FA21', name: 'FA21 特殊簡易浴槽', max: 5000, unit: '個' },
+          
+          // ★ 新制 F 碼無障礙環境改善修繕/設備 (依據對照表更新並預估合理上限)
+          { id: 'FA08', name: 'FA08 居家無障礙修繕-反光貼條或消光處理', max: 3000, unit: '處' },
+          { id: 'FA13', name: 'FA13 居家無障礙修繕-水龍頭(單處)(新增、改換)', max: 3000, unit: '處' },
+          { id: 'FA15', name: 'FA15 居家無障礙修繕-改善洗臉台(槽)(單處)(新增、改換、移除-含原處填補)', max: 3000, unit: '處' },
+          { id: 'FA17', name: 'FA17 居家無障礙修繕-壁掛式淋浴台(單處)', max: 5000, unit: '個' },
+          { id: 'FA18', name: 'FA18 居家無障礙修繕-改善流理台(單處)(新增、改換)', max: 15000, unit: '處' },
+          { id: 'FA19', name: 'FA19 居家無障礙修繕-改善抽油煙機(單處)(位置調整)', max: 1000, unit: '處' },
+          { id: 'FA22', name: 'FA22 居家無障礙修繕-固定式扶手(每十公分)', max: 150, unit: '10cm' },
+          { id: 'FA23', name: 'FA23 居家無障礙修繕-可動式扶手(單支)', max: 3600, unit: '支' },
+          { id: 'FA24', name: 'FA24 居家無障礙設備-床邊扶手(單處)', max: 3600, unit: '處' },
+          { id: 'FA25', name: 'FA25 居家無障礙設備-門檻斜角(單側)', max: 1000, unit: '側' },
+          { id: 'FA26', name: 'FA26 居家無障礙設備-非固定式斜坡板A款', max: 3500, unit: '個' },
+          { id: 'FA27', name: 'FA27 居家無障礙設備-非固定式斜坡板B款', max: 5000, unit: '個' },
+          { id: 'FA28', name: 'FA28 居家無障礙設備-非固定式斜坡板C款', max: 10000, unit: '個' },
+          { id: 'FA29', name: 'FA29 居家無障礙設備-非固定式斜坡板D款', max: 12000, unit: '個' },
+          { id: 'FA30', name: 'FA30 居家無障礙修繕-改善高低差(高度十公分以下)(單處)', max: 3000, unit: '處' },
+          { id: 'FA31', name: 'FA31 居家無障礙修繕-改善高低差(高度二十公分以下)(單處)', max: 5000, unit: '處' },
+          { id: 'FA32', name: 'FA32 居家無障礙修繕-改善高低差(高度三十公分以下)(單處)', max: 7000, unit: '處' },
+          { id: 'FA33', name: 'FA33 居家無障礙修繕-改善高低差(高度超過三十公分)(單處)', max: 10000, unit: '處' },
+          { id: 'FA34', name: 'FA34 居家無障礙修繕-防滑地磚(單處)', max: 3000, unit: '處' },
+          { id: 'FA35', name: 'FA35 居家無障礙設備-防滑措施', max: 3000, unit: '處' },
+          { id: 'FA36', name: 'FA36 居家無障礙修繕-隔間(每平方公尺)(新增)', max: 600, unit: 'm²' },
+          { id: 'FA37', name: 'FA37 居家無障礙修繕-門簡易型(單處)', max: 7000, unit: '處' },
+          { id: 'FA38', name: 'FA38 居家無障礙修繕-門進階型(單處)', max: 10000, unit: '處' },
+          { id: 'FA39', name: 'FA39 居家無障礙修繕-截水槽(單處)', max: 3000, unit: '處' },
+          { id: 'FA40', name: 'FA40 居家無障礙修繕-改善浴缸(單處)(新增、改換、移除-含原處填補)', max: 7000, unit: '處' },
+          { id: 'FA41', name: 'FA41 居家無障礙修繕-改善馬桶(單處)(新增、改換、移除-含原處填補)', max: 5000, unit: '處' },
+          { id: 'FA42', name: 'FA42 居家無障礙修繕-馬桶背靠(單處)', max: 2000, unit: '處' },
+          { id: 'FA43', name: 'FA43 居家無障礙設備-移動式身體清洗槽-局部型', max: 2000, unit: '個' },
+          { id: 'FA44', name: 'FA44 居家無障礙設備-移動式身體清洗槽-全身型', max: 5000, unit: '個' },
         ];
 
         const DISABILITY_DEVICES_DB = [
@@ -441,75 +352,45 @@
           { id: '166', name: '項次166 馬桶增高器', max: 800, years: 3, unit: '個' },
         ];
 
-        // 擴充專業服務(C碼)、交通接送(D碼)、輔具服務(EF碼) - 依使用者需求精準調整
-        SERVICE_DATA.push({
-            category: "專業服務 (C碼)", code: 'C',
-            items: [
-              { id: "CA07", name: "IADLs、ADLs 復能照護", price: 4500, unit: "組", level: -1 },
-              { id: "CA08", name: "ISP 擬定與執行", price: 6000, unit: "組", level: -1 },
-              { id: "CB01", name: "營養照護", price: 4500, unit: "組", level: -1 },
-              { id: "CB02", name: "進食與吞嚥照護", price: 9000, unit: "組", level: -1 },
-              { id: "CB03", name: "困擾行為照護", price: 4500, unit: "組", level: -1 },
-              { id: "CB04", name: "臥床或長期活動受限照護", price: 9000, unit: "組", level: -1 },
-              { id: "CC01", name: "居家環境安全或無障礙空間規劃", price: 2000, unit: "組", level: -1 },
-              { id: "CD02", name: "居家護理指導與諮詢", price: 6000, unit: "組", level: -1 }
-            ]
-        });
-        SERVICE_DATA.push({
-            category: "交通接送 (D碼)", code: 'D',
-            items: [
-              { id: "DA01", name: "交通接送", price: 210, unit: "趟", level: -1 }
-            ]
-        });
-        SERVICE_DATA.push({
-            category: "輔具及無障礙改善 (E/F碼)", code: 'EF',
-            items: LTC_DEVICES_DB.map(d => ({ id: d.id, name: d.name.substring(5), price: d.max, unit: d.unit, level: -1 }))
-        });
-
-        const SERVICE_CODES = [
-            { code: 'CA07', name: 'IADLs、ADLs 復能照護' },
-            { code: 'CA08', name: 'ISP 擬定與執行' },
-            { code: 'CB01', name: '營養照護' },
-            { code: 'CB02', name: '進食與吞嚥照護' },
-            { code: 'CB03', name: '困擾行為照護' },
-            { code: 'CB04', name: '臥床或活動受限照護' },
-            { code: 'CC01', name: '居家環境安全規劃' },
-            { code: 'CD02', name: '居家護理指導' }
+        const SERVICE_DATA = [
+          { category: "居家服務 (BA)", code: 'BA', items: [{ id: "BA01", name: "基本身體照顧", price: 260, level: -1 }, { id: "BA02", name: "基本日常照顧", price: 195, level: -1 }, { id: "BA03", name: "測量生命徵象", price: 35, level: -1 }, { id: "BA04", name: "協助進食或管灌", price: 130, level: -1 }, { id: "BA05", name: "餐食照顧", price: 310, level: -1 }, { id: "BA07", name: "協助沐浴及洗頭", price: 325, level: -1 }, { id: "BA08", name: "足部照護", price: 500, level: -1 }, { id: "BA09", name: "到宅沐浴車服務-第一型", price: 2200, level: 5 }, { id: "BA09a", name: "到宅沐浴車服務-第二型", price: 2500, level: 5 }, { id: "BA10", name: "翻身拍背", price: 155, level: -1 }, { id: "BA11", name: "肢體關節活動", price: 195, level: -1 }, { id: "BA12", name: "協助上(下)樓梯", price: 130, level: -1 }, { id: "BA13", name: "陪同外出", price: 195, level: -1 }, { id: "BA14", name: "陪同就醫", price: 685, level: -1 }, { id: "BA15", name: "家務協助", price: 195, level: -1 }, { id: "BA16", name: "代購代領或代送服務", price: 130, level: -1 }, { id: "BA17a", name: "人工氣道管內分泌物抽吸", price: 75, level: -1 }, { id: "BA17b", name: "口腔內分泌物抽吸", price: 65, level: -1 }, { id: "BA17c", name: "尿管及鼻胃管之清潔與固定", price: 50, level: -1 }, { id: "BA17d1", name: "血糖機驗血糖", price: 50, level: -1 }, { id: "BA17d2", name: "甘油球通便", price: 50, level: -1 }, { id: "BA17e", name: "依指示置入藥盒", price: 50, level: -1 }, { id: "BA18", name: "安全看視", price: 200, level: -1 }, { id: "BA20", name: "陪伴服務", price: 175, level: -1 }, { id: "BA22", name: "巡視服務", price: 130, level: -1 }, { id: "BA23", name: "協助洗頭", price: 200, level: -1 }, { id: "BA24", name: "協助排泄", price: 220, level: -1 }] },
+          { category: "日間照顧 (BB)", code: 'BB', items: [{ id: "BB01", name: "日照(全日)-第一型", price: 675, level: 2 }, { id: "BB02", name: "日照(半日)-第一型", price: 340, level: 2 }, { id: "BB03", name: "日照(全日)-第二型", price: 840, level: 3 }, { id: "BB04", name: "日照(半日)-第二型", price: 420, level: 3 }, { id: "BB05", name: "日照(全日)-第三型", price: 920, level: 4 }, { id: "BB06", name: "日照(半日)-第三型", price: 460, level: 4 }, { id: "BB07", name: "日照(全日)-第四型", price: 1045, level: 5 }, { id: "BB08", name: "日照(半日)-第四型", price: 525, level: 5 }, { id: "BB09", name: "日照(全日)-第五型", price: 1130, level: 6 }, { id: "BB10", name: "日照(半日)-第五型", price: 565, level: 6 }, { id: "BB11", name: "日照(全日)-第六型", price: 1210, level: 7 }, { id: "BB12", name: "日照(半日)-第六型", price: 605, level: 7 }, { id: "BB13", name: "日照(全日)-第七型", price: 1285, level: 8 }, { id: "BB14", name: "日照(半日)-第七型", price: 645, level: 8 }] },
+          { category: "家庭托顧 (BC)", code: 'BC', items: [{ id: "BC01", name: "家托(全日)-第一型", price: 625, level: 2 }, { id: "BC02", name: "家托(半日)-第一型", price: 315, level: 2 }, { id: "BC03", name: "家托(全日)-第二型", price: 760, level: 3 }, { id: "BC04", name: "家托(半日)-第二型", price: 380, level: 3 }, { id: "BC05", name: "家托(全日)-第三型", price: 785, level: 4 }, { id: "BC06", name: "家托(半日)-第三型", price: 395, level: 4 }, { id: "BC07", name: "家托(全日)-第四型", price: 880, level: 5 }, { id: "BC08", name: "家托(半日)-第四型", price: 440, level: 5 }, { id: "BC09", name: "家托(全日)-第五型", price: 960, level: 6 }, { id: "BC10", name: "家托(半日)-第五型", price: 480, level: 6 }, { id: "BC11", name: "家托(全日)-第六型", price: 980, level: 7 }, { id: "BC12", name: "家托(半日)-第六型", price: 490, level: 7 }, { id: "BC13", name: "家托(全日)-第七型", price: 1040, level: 8 }, { id: "BC14", name: "家托(半日)-第七型", price: 520, level: 8 }] },
+          { category: "喘息服務 (G碼)", code: 'G', items: [{ id: "GA03", name: "日間照顧中心喘息服務-全日", price: 1250, level: -1 }, { id: "GA04", name: "日間照顧中心喘息服務-半日", price: 625, level: -1 }, { id: "GA05", name: "機構住宿式喘息服務", price: 2310, level: -1 }, { id: "GA06", name: "小規模多機能服務-夜間喘息", price: 2000, level: -1 }, { id: "GA07", name: "巷弄長照站喘息服務", price: 170, level: -1 }, { id: "GA09", name: "居家喘息服務", price: 770, level: -1 }] },
+          { category: "社區式服務 (BD)", code: 'BD', items: [{ id: "BD01", name: "社區式協助沐浴", price: 200, level: -1 }, { id: "BD02", name: "社區式晚餐", price: 150, level: -1 }, { id: "BD03", name: "社區式服務交通接送", price: 115, level: -1 }] },
+          { category: "專業服務 (C碼)", code: 'C', items: [{ id: "CA07", name: "IADLs、ADLs 復能照護", price: 4500, level: -1 }, { id: "CA08", name: "ISP 擬定與執行", price: 6000, level: -1 }, { id: "CB01", name: "營養照護", price: 4500, level: -1 }, { id: "CB02", name: "進食與吞嚥照護", price: 9000, level: -1 }, { id: "CB03", name: "困擾行為照護", price: 4500, level: -1 }, { id: "CB04", name: "臥床或長期活動受限照護", price: 9000, level: -1 }, { id: "CC01", name: "居家環境安全或無障礙空間規劃", price: 2000, level: -1 }, { id: "CD02", name: "居家護理指導與諮詢", price: 6000, level: -1 }] },
+          { category: "交通接送 (D碼)", code: 'D', items: [{ id: "DA01", name: "交通接送", price: 210, level: -1 }] },
+          { category: "輔具及無障礙改善 (E/F碼)", code: 'EF', items: LTC_DEVICES_DB.map(d => ({ id: d.id, name: d.name.substring(5), price: d.max, unit: d.unit, level: -1 })) }
         ];
 
-        const generateGoogleCalendarLink = (title, details, location, startTime, endTime, isAllDay = false) => {
-            const formatGDate = (date, allDay) => {
-                if (allDay) return date.toISOString().split('T')[0].replace(/-/g, '');
-                return date.toISOString().replace(/-|:|\.\d\d\d/g, "");
-            };
-            const start = startTime ? new Date(startTime) : new Date();
-            let end;
-            if (isAllDay) {
-                end = new Date(start);
-                end.setDate(end.getDate() + 1);
-            } else {
-                end = endTime ? new Date(endTime) : new Date(start.getTime() + 60 * 60 * 1000); 
-            }
-            const url = new URL("https://calendar.google.com/calendar/render");
-            url.searchParams.append("action", "TEMPLATE");
-            url.searchParams.append("text", title);
-            url.searchParams.append("details", details);
-            url.searchParams.append("location", location || "");
-            url.searchParams.append("dates", `${formatGDate(start, isAllDay)}/${formatGDate(end, isAllDay)}`);
-            return url.toString();
-        };
+        const SERVICE_CODES = [{ code: 'CA07', name: 'IADLs、ADLs 復能照護' }, { code: 'CA08', name: 'ISP 擬定與執行' }, { code: 'CB01', name: '營養照護' }, { code: 'CB02', name: '進食與吞嚥照護' }, { code: 'CB03', name: '困擾行為照護' }, { code: 'CB04', name: '臥床或活動受限照護' }, { code: 'CC01', name: '居家環境安全規劃' }, { code: 'CD02', name: '居家護理指導' }];
 
         const formatDate = (dateString, dateOnly = false) => {
             if (!dateString) return '未設定';
-            const options = dateOnly 
-                ? { year: 'numeric', month: '2-digit', day: '2-digit' }
-                : { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+            const options = dateOnly ? { year: 'numeric', month: '2-digit', day: '2-digit' } : { month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
             return new Date(dateString).toLocaleString('zh-TW', options);
         };
 
-        // ==========================================
-        //  功能模組：計算機 (Calculators)
-        // ==========================================
+        const OptionEditor = ({ title, options, onAdd, onDelete, onClose }) => {
+            const [val, setVal] = useState('');
+            return (
+                <Modal title={`編輯${title}`} onClose={onClose}>
+                    <div className="flex gap-2 mb-4">
+                        <input value={val} onChange={e => setVal(e.target.value)} className="flex-1 apple-input bg-gray-50" placeholder="輸入新選項..."/>
+                        <Button onClick={() => { if(val.trim()){onAdd(val.trim()); setVal('');} }} disabled={!val.trim()}>新增</Button>
+                    </div>
+                    <div className="max-h-60 overflow-y-auto space-y-2 pr-1 custom-scrollbar">
+                        {options.map((opt, i) => (
+                            <div key={i} className="flex justify-between items-center bg-gray-50/80 px-4 py-3 rounded-2xl border border-gray-100">
+                                <span className="font-medium text-gray-700">{opt}</span>
+                                <button onClick={() => onDelete(opt)} className="text-gray-400 hover:text-red-500 transition-colors p-1"><Trash2 size={16}/></button>
+                            </div>
+                        ))}
+                        {options.length === 0 && <div className="text-center text-gray-400 text-sm py-4">目前沒有選項</div>}
+                    </div>
+                </Modal>
+            );
+        };
 
         function NewCaseCalculator({ foreignCaregiver }) {
           const [calcType, setCalcType] = useState('daycare');
@@ -517,9 +398,7 @@
           const [startDate, setStartDate] = useState(new Date().toISOString().split('T')[0]);
           const [result, setResult] = useState(null);
 
-          useEffect(() => { calculate(); }, [calcType, cmsLevel, startDate, foreignCaregiver]);
-
-          const calculate = () => {
+          useEffect(() => {
             if (!startDate) return;
             const start = new Date(startDate);
             const daysInMonth = new Date(start.getFullYear(), start.getMonth() + 1, 0).getDate();
@@ -538,58 +417,59 @@
               finalAmount = monthlyAmount - deductionAmount;
             }
 
-            setResult({
-              year: start.getFullYear(), month: start.getMonth() + 1, dayOfMonth: start.getDate(),
-              daysInMonth, unusedDays, serviceDays, monthlyAmount,
-              deductionAmount: Math.round(deductionAmount), finalAmount: Math.round(finalAmount)
-            });
-          };
+            setResult({ year: start.getFullYear(), month: start.getMonth() + 1, dayOfMonth: start.getDate(), daysInMonth, unusedDays, serviceDays, monthlyAmount, deductionAmount: Math.round(deductionAmount), finalAmount: Math.round(finalAmount) });
+          }, [calcType, cmsLevel, startDate, foreignCaregiver]);
 
           return (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-fade-in">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 animate-spring-up">
               <Card>
-                <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2"><Settings className="text-teal-600"/> 新案設定</h2>
-                <div className="space-y-4">
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="bg-blue-100 text-apple-blue p-2 rounded-xl"><Settings size={20}/></div>
+                    <h2 className="text-xl font-semibold text-gray-900 tracking-tight">新案設定</h2>
+                </div>
+                <div className="space-y-5">
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">計算模式</label>
-                    <div className="flex gap-2">
-                      <Button onClick={() => setCalcType('daycare')} variant={calcType === 'daycare' ? 'primary' : 'secondary'} className="flex-1">長照額度</Button>
-                      <Button onClick={() => setCalcType('transportation')} variant={calcType === 'transportation' ? 'primary' : 'secondary'} className="flex-1">交通接送</Button>
-                    </div>
+                    <Label>計算模式</Label>
+                    <SegmentedControl options={[{label:'長照額度', value:'daycare'}, {label:'交通接送', value:'transportation'}]} value={calcType} onChange={setCalcType} />
                   </div>
                   {calcType === 'daycare' && (
                     <div>
-                      <label className="block text-sm font-medium text-gray-700 mb-2">長照等級</label>
-                      <select value={cmsLevel} onChange={(e) => setCmsLevel(e.target.value)} className="w-full p-2 rounded-lg border border-gray-300">
-                        {[2,3,4,5,6,7,8].map(l => <option key={l} value={CMS_LEVEL_ALLOWANCES[l]}>等級 {l} (${CMS_LEVEL_ALLOWANCES[l]})</option>)}
+                      <Label>長照等級</Label>
+                      <select value={cmsLevel} onChange={(e) => setCmsLevel(e.target.value)} className="w-full apple-input bg-gray-50">
+                        {[2,3,4,5,6,7,8].map(l => <option key={l} value={CMS_LEVEL_ALLOWANCES[l]}>第 {l} 級 (${CMS_LEVEL_ALLOWANCES[l].toLocaleString()})</option>)}
                       </select>
                     </div>
                   )}
                   <div>
-                    <label className="block text-sm font-medium text-gray-700 mb-2">計畫通過日期</label>
-                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full p-2 rounded-lg border border-gray-300"/>
+                    <Label>計畫通過日期</Label>
+                    <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} className="w-full apple-input bg-gray-50"/>
                   </div>
                 </div>
               </Card>
 
               <Card>
-                <h2 className="text-xl font-bold text-gray-800 mb-6 flex items-center gap-2"><Activity className="text-teal-600"/> 計算結果</h2>
+                <div className="flex items-center gap-3 mb-6">
+                    <div className="bg-green-100 text-green-600 p-2 rounded-xl"><Activity size={20}/></div>
+                    <h2 className="text-xl font-semibold text-gray-900 tracking-tight">計算結果</h2>
+                </div>
                 {result && (
                   <div className="space-y-4">
-                    <div className="flex justify-between p-3 bg-gray-50 rounded-lg">
-                      <span className="text-gray-600">每月全額</span>
-                      <span className="font-bold text-gray-800">${result.monthlyAmount.toLocaleString()} {foreignCaregiver && calcType==='daycare' && <span className="text-xs text-red-500">(30%)</span>}</span>
+                    <div className="bg-gray-50 rounded-[20px] p-5 space-y-3 border border-gray-100/50">
+                        <div className="flex justify-between items-center pb-3 border-b border-gray-200/60">
+                            <span className="text-apple-textSecondary text-sm font-medium">每月全額</span>
+                            <span className="font-semibold text-gray-900">${result.monthlyAmount.toLocaleString()} {foreignCaregiver && calcType==='daycare' && <span className="text-[10px] text-orange-600 font-bold bg-orange-100/80 px-2 py-0.5 rounded-md ml-2 uppercase">外看 30%</span>}</span>
+                        </div>
+                        <div className="flex justify-between items-center">
+                            <span className="text-apple-textSecondary text-sm font-medium">未服務天數扣除 ({result.unusedDays}天)</span>
+                            <span className="font-medium text-red-500">-${result.deductionAmount.toLocaleString()}</span>
+                        </div>
                     </div>
-                    <div className="flex justify-between p-3 bg-red-50 rounded-lg border border-red-100">
-                      <span className="text-red-700">未服務天數扣除 ({result.unusedDays}天)</span>
-                      <span className="font-bold text-red-700">-${result.deductionAmount.toLocaleString()}</span>
-                    </div>
-                    <div className="flex justify-between p-4 bg-teal-50 rounded-lg border border-teal-200">
-                      <span className="text-teal-800 font-bold text-lg">實際可用額度</span>
-                      <span className="font-black text-2xl text-teal-700">${result.finalAmount.toLocaleString()}</span>
-                    </div>
-                    <div className="text-xs text-gray-400 text-center mt-2 font-mono">
+                    <div className="bg-gradient-to-br from-apple-blue to-blue-400 p-6 rounded-[24px] text-white shadow-lg shadow-blue-500/20 flex flex-col items-center justify-center">
+                      <span className="text-blue-100 font-medium mb-1 text-sm tracking-wide">實際可用額度</span>
+                      <span className="font-bold text-[40px] leading-tight tracking-tight">${result.finalAmount.toLocaleString()}</span>
+                      <div className="mt-4 text-[11px] bg-black/10 px-3.5 py-1.5 rounded-full font-medium tracking-wide">
                          {result.year}/{String(result.month).padStart(2,'0')}/{String(result.dayOfMonth).padStart(2,'0')} 生效 • 服務 {result.serviceDays} 天
+                      </div>
                     </div>
                   </div>
                 )}
@@ -613,47 +493,51 @@
             const dailyRate = level / lastDay;
             const amountBefore = Math.round(dailyRate * daysBefore);
             const amountAfter = Math.round(dailyRate * daysAfter * 0.3);
-            setRes({ daysBefore, daysAfter, lastDay, amountBefore, amountAfter, total: amountBefore + amountAfter });
+            setRes({ daysBefore, daysAfter, amountBefore, amountAfter, total: amountBefore + amountAfter });
           };
 
           return (
-            <div className="max-w-2xl mx-auto animate-fade-in">
-              <div className="bg-gradient-to-r from-teal-600 to-emerald-600 p-6 rounded-t-xl text-white shadow-lg">
-                <h2 className="text-2xl font-bold flex items-center gap-2"><Plane/> 外籍看護到案試算</h2>
-                <p className="text-teal-100 text-sm mt-1">計算外看報到當月，依比例分配的長照額度</p>
-              </div>
-              <Card className="rounded-t-none border-t-0">
-                <div className="grid grid-cols-2 gap-4 mb-6">
+            <div className="max-w-xl mx-auto animate-spring-up">
+              <Card>
+                <div className="flex items-center gap-3 mb-8">
+                    <div className="bg-indigo-100 text-indigo-600 p-2 rounded-xl"><Plane size={20}/></div>
+                    <div>
+                        <h2 className="text-xl font-semibold text-gray-900 tracking-tight">外籍看護到案試算</h2>
+                        <p className="text-xs text-apple-textSecondary mt-0.5">計算報到當月按比例分配的長照額度</p>
+                    </div>
+                </div>
+                
+                <div className="space-y-5 mb-8">
                    <div>
-                     <label className="block text-sm font-medium text-gray-700 mb-1">長照等級</label>
-                     <select value={level} onChange={(e) => setLevel(parseInt(e.target.value))} className="w-full p-2 border rounded">
-                       {[2,3,4,5,6,7,8].map(l => <option key={l} value={CMS_LEVEL_ALLOWANCES[l]}>等級 {l}</option>)}
+                     <Label>長照等級</Label>
+                     <select value={level} onChange={(e) => setLevel(parseInt(e.target.value))} className="w-full apple-input bg-gray-50">
+                       {[2,3,4,5,6,7,8].map(l => <option key={l} value={CMS_LEVEL_ALLOWANCES[l]}>第 {l} 級 (${CMS_LEVEL_ALLOWANCES[l].toLocaleString()})</option>)}
                      </select>
                    </div>
                    <div>
-                     <label className="block text-sm font-medium text-gray-700 mb-1">到案日期</label>
-                     <input type="date" value={arrivalDate} onChange={(e) => setArrivalDate(e.target.value)} className="w-full p-2 border rounded"/>
+                     <Label>外看到案日期</Label>
+                     <input type="date" value={arrivalDate} onChange={(e) => setArrivalDate(e.target.value)} className="w-full apple-input bg-gray-50"/>
                    </div>
                 </div>
-                <Button onClick={calculate} className="w-full mb-6 py-3 text-lg shadow-lg">開始計算</Button>
+                <Button onClick={calculate} className="w-full py-3.5 text-[15px] bg-indigo-600 hover:bg-indigo-700 shadow-md shadow-indigo-600/20 text-white">立即計算</Button>
                 
                 {res && (
-                  <div className="space-y-4 bg-gray-50 p-4 rounded-xl border border-gray-200">
-                     <div className="grid grid-cols-2 gap-4 text-sm">
-                        <div className="p-3 bg-white rounded border border-gray-100">
-                            <div className="text-gray-500 mb-1">到案前 (100%)</div>
-                            <div className="font-bold text-lg">{res.daysBefore} 天</div>
-                            <div className="text-teal-600">${res.amountBefore.toLocaleString()}</div>
+                  <div className="mt-8 space-y-4 animate-fade-in">
+                     <div className="grid grid-cols-2 gap-4">
+                        <div className="p-5 bg-gray-50 rounded-3xl border border-gray-100 text-center">
+                            <div className="text-xs font-semibold tracking-wider text-gray-500 mb-2">到案前 <span className="bg-gray-200 px-1.5 py-0.5 rounded text-[10px]">100%</span></div>
+                            <div className="font-bold text-gray-900 text-xl mb-1">{res.daysBefore} 天</div>
+                            <div className="text-indigo-600 font-medium">${res.amountBefore.toLocaleString()}</div>
                         </div>
-                        <div className="p-3 bg-white rounded border border-gray-100">
-                            <div className="text-gray-500 mb-1">到案後 (30%)</div>
-                            <div className="font-bold text-lg">{res.daysAfter} 天</div>
-                            <div className="text-indigo-600">${res.amountAfter.toLocaleString()}</div>
+                        <div className="p-5 bg-indigo-50/50 rounded-3xl border border-indigo-100/50 text-center">
+                            <div className="text-xs font-semibold tracking-wider text-gray-500 mb-2">到案後 <span className="bg-indigo-100 text-indigo-600 px-1.5 py-0.5 rounded text-[10px]">30%</span></div>
+                            <div className="font-bold text-gray-900 text-xl mb-1">{res.daysAfter} 天</div>
+                            <div className="text-indigo-600 font-medium">${res.amountAfter.toLocaleString()}</div>
                         </div>
                      </div>
-                     <div className="p-4 bg-teal-600 text-white rounded-lg flex justify-between items-center shadow-md">
-                        <span className="font-medium">當月可用總額</span>
-                        <span className="text-3xl font-bold">${res.total.toLocaleString()}</span>
+                     <div className="p-5 bg-gray-900 text-white rounded-3xl flex justify-between items-center shadow-lg shadow-gray-900/20">
+                        <span className="font-medium text-sm">當月可用總額</span>
+                        <span className="text-2xl font-bold">${res.total.toLocaleString()}</span>
                      </div>
                   </div>
                 )}
@@ -670,160 +554,80 @@
           const [selectedItem, setSelectedItem] = useState('');
           const [qty, setQty] = useState('');
           
-          // Export States
           const [showSignModal, setShowSignModal] = useState(false);
           const [isExporting, setIsExporting] = useState(false);
 
-          // 機構 Logo 狀態 (讀取/儲存自 localStorage)
-          const [logoBase64, setLogoBase64] = useState(() => localStorage.getItem('ltc_logo') || '');
-
-          // 個案資料與訪視紀錄狀態
           const [caseName, setCaseName] = useState('');
           const [district, setDistrict] = useState('');
           const [village, setVillage] = useState('');
           
-          // 系統預設個管師清單
           const defaultManagers = ["吳東霖", "王雅諄", "林宥甄", "馬潔心", "何佩珊", "江淑芬"];
-          
           const [managers, setManagers] = useState(() => {
               const saved = localStorage.getItem('ltc_opt_managers');
-              if (saved) {
-                  const parsed = JSON.parse(saved);
-                  if (parsed.length === 1 && parsed[0] === "預設個管師") {
-                      return defaultManagers;
-                  }
-                  return parsed;
-              }
-              return defaultManagers;
+              return saved ? JSON.parse(saved) : defaultManagers;
           });
-          
           const [caseManager, setCaseManager] = useState('');
           const [showManagerModal, setShowManagerModal] = useState(false);
+          
           const [visitDate, setVisitDate] = useState(new Date().toISOString().split('T')[0]);
           const [visitTypes, setVisitTypes] = useState([]);
-          
           const VISIT_OPTIONS = ['出準', '初評', '複評', 'AA01'];
 
           useEffect(() => { localStorage.setItem('ltc_opt_managers', JSON.stringify(managers)); }, [managers]);
-          
-          // 當區別改變時，重置里別
-          useEffect(() => {
-              setVillage('');
-          }, [district]);
+          useEffect(() => { setVillage(''); }, [district]);
 
           const handleVisitTypeToggle = (type) => {
               setVisitTypes(prev => prev.includes(type) ? prev.filter(t => t !== type) : [...prev, type]);
           };
 
-          // 處理 Logo 上傳
-          const handleLogoUpload = (e) => {
-              const file = e.target.files[0];
-              if (file) {
-                  const reader = new FileReader();
-                  reader.onloadend = () => {
-                      setLogoBase64(reader.result);
-                      localStorage.setItem('ltc_logo', reader.result);
-                  };
-                  reader.readAsDataURL(file);
-              }
-          };
-
           const items = SERVICE_DATA.find(c => c.code === selectedCat)?.items || [];
           
           const summary = useMemo(() => {
-            // 依據各類別設定部分負擔比例：[一般戶, 中低收入戶, 低收入戶]
-            let careR = 0.16, careM = 0.05, careL = 0;       // B/C碼
-            let respR = 0.16, respM = 0.05, respL = 0;       // G碼
-            let tranR = 0.21, tranM = 0.07, tranL = 0;       // D碼 (第一區嘉義市)
-            let devR = 0.30, devM = 0.10, devL = 0;          // E/F碼
+            let careR = 0.16, careM = 0.05, careL = 0;       
+            let respR = 0.16, respM = 0.05, respL = 0;       
+            let tranR = 0.21, tranM = 0.07, tranL = 0;       
+            let devR = 0.30, devM = 0.10, devL = 0;          
 
             let cR = welfareStatus === 'general' ? careR : welfareStatus === 'mid-low' ? careM : careL;
             let rR = welfareStatus === 'general' ? respR : welfareStatus === 'mid-low' ? respM : respL;
             let tR = welfareStatus === 'general' ? tranR : welfareStatus === 'mid-low' ? tranM : tranL;
             let dR = welfareStatus === 'general' ? devR : welfareStatus === 'mid-low' ? devM : devL;
 
-            // 1. 照顧及專業服務 (B碼+C碼共用每月額度)
-            const careItems = cart.filter(item => item.id.startsWith('B') || item.id.startsWith('C'));
-            const careUsed = careItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const careUsed = cart.filter(i => i.id.startsWith('B') || i.id.startsWith('C')).reduce((acc, i) => acc + (i.price * i.quantity), 0);
             const careLimit = Math.round((CMS_LEVEL_ALLOWANCES[level] || 0) * (foreignCaregiver ? 0.3 : 1));
-            const careRemaining = careLimit - careUsed;
             const careCovered = Math.min(careUsed, careLimit);
-            const careOutOfPocket = Math.max(0, careUsed - careLimit);
-            const careCopayment = Math.floor(careCovered * cR);
-
-            // 2. 喘息服務 (G碼獨立每年額度)
-            const respiteItems = cart.filter(item => item.id.startsWith('G'));
-            const respiteUsed = respiteItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            
+            const respiteUsed = cart.filter(i => i.id.startsWith('G')).reduce((acc, i) => acc + (i.price * i.quantity), 0);
             const respiteLimit = RESPITE_ALLOWANCES[level] || 0; 
-            const respiteRemaining = respiteLimit - respiteUsed;
             const respiteCovered = Math.min(respiteUsed, respiteLimit);
-            const respiteOutOfPocket = Math.max(0, respiteUsed - respiteLimit);
-            const respiteCopayment = Math.floor(respiteCovered * rR);
 
-            // 3. 交通接送服務 (D碼獨立每月額度，嘉義市為 1680)
-            const transportItems = cart.filter(item => item.id.startsWith('D'));
-            const transportUsed = transportItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const transportUsed = cart.filter(i => i.id.startsWith('D')).reduce((acc, i) => acc + (i.price * i.quantity), 0);
             const transportLimit = 1680; 
-            const transportRemaining = transportLimit - transportUsed;
             const transportCovered = Math.min(transportUsed, transportLimit);
-            const transportOutOfPocket = Math.max(0, transportUsed - transportLimit);
-            const transportCopayment = Math.floor(transportCovered * tR);
 
-            // 4. 輔具及無障礙環境改善 (E/F碼獨立3年額度)
-            const deviceItems = cart.filter(item => item.id.startsWith('E') || item.id.startsWith('F'));
-            const deviceUsed = deviceItems.reduce((acc, item) => acc + (item.price * item.quantity), 0);
+            const deviceUsed = cart.filter(i => i.id.startsWith('E') || i.id.startsWith('F')).reduce((acc, i) => acc + (i.price * i.quantity), 0);
             const deviceLimit = 40000; 
-            const deviceRemaining = deviceLimit - deviceUsed;
             const deviceCovered = Math.min(deviceUsed, deviceLimit);
-            const deviceOutOfPocket = Math.max(0, deviceUsed - deviceLimit);
-            const deviceCopayment = Math.floor(deviceCovered * dR);
 
-            const totalPay = careCopayment + careOutOfPocket + 
-                             respiteCopayment + respiteOutOfPocket + 
-                             transportCopayment + transportOutOfPocket + 
-                             deviceCopayment + deviceOutOfPocket;
-
-            return { 
-                care: { used: careUsed, limit: careLimit, remaining: careRemaining, outOfPocket: careOutOfPocket, copayment: careCopayment },
-                respite: { used: respiteUsed, limit: respiteLimit, remaining: respiteRemaining, outOfPocket: respiteOutOfPocket, copayment: respiteCopayment },
-                transport: { used: transportUsed, limit: transportLimit, remaining: transportRemaining, outOfPocket: transportOutOfPocket, copayment: transportCopayment },
-                device: { used: deviceUsed, limit: deviceLimit, remaining: deviceRemaining, outOfPocket: deviceOutOfPocket, copayment: deviceCopayment },
-                totalPay,
-                careItems,
-                respiteItems,
-                transportItems,
-                deviceItems
+            return {
+                care: { used: careUsed, limit: careLimit, remaining: careLimit - careUsed, copayment: Math.floor(careCovered * cR), outOfPocket: Math.max(0, careUsed - careLimit) },
+                respite: { used: respiteUsed, limit: respiteLimit, remaining: respiteLimit - respiteUsed, copayment: Math.floor(respiteCovered * rR), outOfPocket: Math.max(0, respiteUsed - respiteLimit) },
+                transport: { used: transportUsed, limit: transportLimit, remaining: transportLimit - transportUsed, copayment: Math.floor(transportCovered * tR), outOfPocket: Math.max(0, transportUsed - transportLimit) },
+                device: { used: deviceUsed, limit: deviceLimit, remaining: deviceLimit - deviceUsed, copayment: Math.floor(deviceCovered * dR), outOfPocket: Math.max(0, deviceUsed - deviceLimit) },
+                totalPay: Math.floor(careCovered*cR)+Math.max(0,careUsed-careLimit) + Math.floor(respiteCovered*rR)+Math.max(0,respiteUsed-respiteLimit) + Math.floor(transportCovered*tR)+Math.max(0,transportUsed-transportLimit) + Math.floor(deviceCovered*dR)+Math.max(0,deviceUsed-deviceLimit)
             };
           }, [cart, level, welfareStatus, foreignCaregiver]);
 
           const addToCart = () => {
-             if (!qty || qty < 1) return;
+             if (!qty || qty < 1 || !selectedItem) return;
              const item = items.find(i => i.id === selectedItem);
-             if (!item) return;
              setCart(prev => {
                  const exist = prev.find(i => i.id === selectedItem);
-                 return exist ? prev.map(i => i.id === selectedItem ? {...i, quantity: i.quantity + parseInt(qty)} : i)
-                              : [...prev, {...item, quantity: parseInt(qty)}];
+                 return exist ? prev.map(i => i.id === selectedItem ? {...i, quantity: i.quantity + parseInt(qty)} : i) : [...prev, {...item, quantity: parseInt(qty)}];
              });
              setQty('');
           };
 
-          const renderWelfareText = () => {
-              if(welfareStatus === 'general') return '一般戶 (16%)';
-              if(welfareStatus === 'mid-low') return '中低收入戶 (5%)';
-              return '低收入戶 (0%)';
-          };
-
-          const renderVisitDateStr = () => {
-              if (!visitDate) return '____ 年 ____ 月 ____ 日';
-              const parts = visitDate.split('-');
-              if (parts.length === 3) return `${parts[0]} 年 ${parts[1]} 月 ${parts[2]} 日`;
-              return '____ 年 ____ 月 ____ 日';
-          };
-
-          // =====================================
-          // 產生供 Word 讀取的 HTML 模板並觸發下載
-          // =====================================
           const handleExport = (dataUrl) => {
               setShowSignModal(false);
               setIsExporting(true);
@@ -831,13 +635,8 @@
               const safeVillage = village || '未選里別';
               const safeName = caseName || '未填姓名';
               const safeDate = visitDate || '未填日期';
-              
-              // 處理機構 Logo 匯出 (若有設定)
-              const logoHtml = logoBase64 
-                ? `<div style="text-align: center; margin-bottom: 20px;"><img src="${logoBase64}" width="400" /></div>` 
-                : '';
+              const wStatusStr = welfareStatus === 'general' ? '一般戶' : welfareStatus === 'mid-low' ? '中低收入戶' : '低收入戶';
 
-              // 構建 Word 適用的 HTML (使用 Table 排版以適應 Word 引擎)
               const wordHtmlContent = `
               <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
               <head>
@@ -847,846 +646,443 @@
                       .text-center { text-align: center; }
                       .title { font-size: 24px; font-weight: bold; margin-bottom: 5px; }
                       .subtitle { font-size: 14px; color: #666; margin-bottom: 20px; border-bottom: 2px solid #000; padding-bottom: 10px; }
-                      .section-title { font-size: 18px; font-weight: bold; margin-top: 20px; margin-bottom: 10px; border-left: 4px solid #0d9488; padding-left: 8px; }
-                      
+                      .section-title { font-size: 18px; font-weight: bold; margin-top: 20px; margin-bottom: 10px; border-left: 4px solid #007aff; padding-left: 8px; }
                       table { width: 100%; border-collapse: collapse; margin-bottom: 20px; }
-                      .info-table td { padding: 8px; font-size: 15px; }
-                      .info-table { background-color: #f9fafb; border: 1px solid #e5e7eb; }
-                      
+                      .info-table td { padding: 8px; font-size: 15px; border: 1px solid #e5e7eb; }
                       .data-table th, .data-table td { border: 1px solid #cbd5e1; padding: 10px; text-align: left; }
                       .data-table th { background-color: #f1f5f9; font-weight: bold; }
                       .text-right { text-align: right; }
                       .text-center-col { text-align: center; }
-                      
                       .summary-box { border: 1px solid #cbd5e1; padding: 15px; background-color: #fff; margin-bottom: 15px; }
                       .summary-title { font-weight: bold; font-size: 16px; margin-bottom: 10px; }
                       .summary-row { display: table; width: 100%; border-bottom: 1px dashed #cbd5e1; padding: 4px 0; }
                       .summary-row > div { display: table-cell; }
                       .summary-row .val { text-align: right; }
-                      
                       .total-box { background-color: #f1f5f9; border: 1px solid #cbd5e1; padding: 15px; font-size: 18px; font-weight: bold; display: table; width: 100%; }
-                      
                       .signature-area { margin-top: 40px; padding-top: 20px; border-top: 2px solid #000; }
                   </style>
               </head>
               <body>
-                  ${logoHtml}
                   <div class="text-center title">長照服務計畫確認單</div>
                   <div class="text-center subtitle">列印日期：${new Date().toLocaleDateString('zh-TW')}</div>
 
                   <table class="info-table">
-                      <tr>
-                          <td><strong>個案姓名：</strong> ${caseName || '未填寫'}</td>
-                          <td><strong>行政區里：</strong> ${district || '未填寫'} ${village}</td>
-                      </tr>
-                      <tr>
-                          <td><strong>A單位個管：</strong> ${caseManager || '未選擇'}</td>
-                          <td><strong>核定等級：</strong> 第 ${level} 級</td>
-                      </tr>
-                      <tr>
-                          <td><strong>福利身分：</strong> ${renderWelfareText()}</td>
-                          <td><strong>家訪日期：</strong> ${visitDate ? formatDate(visitDate, true) : '未填寫'}</td>
-                      </tr>
-                      <tr>
-                          <td><strong>家訪類別：</strong> ${visitTypes.length > 0 ? visitTypes.join('、') : '未勾選'}</td>
-                          <td><strong>聘有外籍看護：</strong> ${foreignCaregiver ? '是 (額度 30%)' : '否'}</td>
-                      </tr>
+                      <tr><td><strong>個案姓名：</strong> ${caseName || '未填寫'}</td><td><strong>行政區里：</strong> ${district || '未填寫'} ${village}</td></tr>
+                      <tr><td><strong>A單位個管：</strong> ${caseManager || '未選擇'}</td><td><strong>核定等級：</strong> 第 ${level} 級</td></tr>
+                      <tr><td><strong>福利身分：</strong> ${wStatusStr}</td><td><strong>家訪日期：</strong> ${visitDate ? formatDate(visitDate, true) : '未填寫'}</td></tr>
+                      <tr><td><strong>家訪類別：</strong> ${visitTypes.length > 0 ? visitTypes.join('、') : '未勾選'}</td><td><strong>聘有外籍看護：</strong> ${foreignCaregiver ? '是 (額度 30%)' : '否'}</td></tr>
                   </table>
 
                   <div class="section-title">計畫服務項目</div>
                   <table class="data-table">
-                      <tr>
-                          <th>代碼</th>
-                          <th>服務名稱</th>
-                          <th>單價</th>
-                          <th class="text-center-col">數量</th>
-                          <th class="text-right">小計</th>
-                      </tr>
-                      ${cart.length === 0 ? '<tr><td colspan="5" class="text-center-col">尚未安排服務</td></tr>' : cart.map(item => `
-                          <tr>
-                              <td>${item.id}</td>
-                              <td>${item.name}</td>
-                              <td>$${item.price}</td>
-                              <td class="text-center-col">${item.quantity}</td>
-                              <td class="text-right">$${(item.price * item.quantity).toLocaleString()}</td>
-                          </tr>
-                      `).join('')}
+                      <tr><th>代碼</th><th>服務名稱</th><th>單價</th><th class="text-center-col">數量</th><th class="text-right">小計</th></tr>
+                      ${cart.length === 0 ? '<tr><td colspan="5" class="text-center-col">尚未安排服務</td></tr>' : cart.map(item => `<tr><td>${item.id}</td><td>${item.name}</td><td>$${item.price}</td><td class="text-center-col">${item.quantity}</td><td class="text-right">$${(item.price * item.quantity).toLocaleString()}</td></tr>`).join('')}
                   </table>
 
                   <div class="section-title">預估費用明細</div>
-                  
                   <table style="width:100%; border:none; margin-bottom:0;">
                     <tr>
                       <td style="width: 48%; vertical-align: top; padding-right: 2%; padding-bottom: 15px;">
-                          <div class="summary-box">
-                              <div class="summary-title">照顧及專業服務 (每月)</div>
-                              <div class="summary-row"><div>總額度</div><div class="val">$${summary.care.limit.toLocaleString()}</div></div>
-                              <div class="summary-row"><div>已用額度</div><div class="val">$${summary.care.used.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #1e3a8a; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.care.copayment.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.care.outOfPocket.toLocaleString()}</div></div>
-                          </div>
+                          <div class="summary-box"><div class="summary-title">照顧及專業服務 (每月)</div><div class="summary-row"><div>總額度</div><div class="val">$${summary.care.limit.toLocaleString()}</div></div><div class="summary-row"><div>已用額度</div><div class="val">$${summary.care.used.toLocaleString()}</div></div><div class="summary-row" style="color: #007aff; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.care.copayment.toLocaleString()}</div></div><div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.care.outOfPocket.toLocaleString()}</div></div></div>
                       </td>
                       <td style="width: 48%; vertical-align: top; padding-left: 2%; padding-bottom: 15px;">
-                          <div class="summary-box">
-                              <div class="summary-title">喘息服務 (每年)</div>
-                              <div class="summary-row"><div>總額度</div><div class="val">$${summary.respite.limit.toLocaleString()}</div></div>
-                              <div class="summary-row"><div>已用額度</div><div class="val">$${summary.respite.used.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #1e3a8a; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.respite.copayment.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.respite.outOfPocket.toLocaleString()}</div></div>
-                          </div>
+                          <div class="summary-box"><div class="summary-title">喘息服務 (每年)</div><div class="summary-row"><div>總額度</div><div class="val">$${summary.respite.limit.toLocaleString()}</div></div><div class="summary-row"><div>已用額度</div><div class="val">$${summary.respite.used.toLocaleString()}</div></div><div class="summary-row" style="color: #007aff; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.respite.copayment.toLocaleString()}</div></div><div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.respite.outOfPocket.toLocaleString()}</div></div></div>
                       </td>
                     </tr>
                     <tr>
                       <td style="width: 48%; vertical-align: top; padding-right: 2%;">
-                          <div class="summary-box">
-                              <div class="summary-title">交通接送服務 (每月)</div>
-                              <div class="summary-row"><div>總額度</div><div class="val">$${summary.transport.limit.toLocaleString()}</div></div>
-                              <div class="summary-row"><div>已用額度</div><div class="val">$${summary.transport.used.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #1e3a8a; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.transport.copayment.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.transport.outOfPocket.toLocaleString()}</div></div>
-                          </div>
+                          <div class="summary-box"><div class="summary-title">交通接送服務 (每月)</div><div class="summary-row"><div>總額度</div><div class="val">$${summary.transport.limit.toLocaleString()}</div></div><div class="summary-row"><div>已用額度</div><div class="val">$${summary.transport.used.toLocaleString()}</div></div><div class="summary-row" style="color: #007aff; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.transport.copayment.toLocaleString()}</div></div><div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.transport.outOfPocket.toLocaleString()}</div></div></div>
                       </td>
                       <td style="width: 48%; vertical-align: top; padding-left: 2%;">
-                          <div class="summary-box">
-                              <div class="summary-title">輔具及無障礙改善 (每3年)</div>
-                              <div class="summary-row"><div>總額度</div><div class="val">$${summary.device.limit.toLocaleString()}</div></div>
-                              <div class="summary-row"><div>已用額度</div><div class="val">$${summary.device.used.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #1e3a8a; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.device.copayment.toLocaleString()}</div></div>
-                              <div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.device.outOfPocket.toLocaleString()}</div></div>
-                          </div>
+                          <div class="summary-box"><div class="summary-title">輔具及無障礙改善 (每3年)</div><div class="summary-row"><div>總額度</div><div class="val">$${summary.device.limit.toLocaleString()}</div></div><div class="summary-row"><div>已用額度</div><div class="val">$${summary.device.used.toLocaleString()}</div></div><div class="summary-row" style="color: #007aff; font-weight: bold;"><div>部分負擔</div><div class="val">$${summary.device.copayment.toLocaleString()}</div></div><div class="summary-row" style="color: #dc2626;"><div>超額自費</div><div class="val">$${summary.device.outOfPocket.toLocaleString()}</div></div></div>
                       </td>
                     </tr>
                   </table>
-
-                  <div class="total-box">
-                      <div style="display: table-cell;">本期預估應繳總計：</div>
-                      <div style="display: table-cell; text-align: right; font-size: 24px;">$${summary.totalPay.toLocaleString()}</div>
-                  </div>
-
+                  <div class="total-box"><div style="display: table-cell;">本期預估應繳總計：</div><div style="display: table-cell; text-align: right; font-size: 24px;">$${summary.totalPay.toLocaleString()}</div></div>
                   <div class="signature-area">
                       <div style="font-size: 16px; font-weight: bold; margin-bottom: 10px;">服務聲明與簽署</div>
-                      <p style="line-height: 1.6;">本人（家屬/個案）已由 A單位個案管理員清楚說明上述「長照服務計畫」及「預估費用明細」。了解實際收費將依據各B單位實際提供之服務次數與時數為準，超出政府補助額度之部分需由本人全額自費負擔。</p>
-                      
-                      <table style="margin-top: 50px; border: none;">
-                          <tr>
-                              <td style="border: none; vertical-align: bottom;">
-                                  <strong>家屬 / 案主簽名：</strong><br>
-                                  <!-- 徹底解決 Word 讀取變巨大的核心：直接在 HTML 標籤內指定寬高 (300x150 像素，約相當於 8x4公分) -->
-                                  <img src="${dataUrl}" width="300" height="150" style="object-fit: contain; border-bottom: 1px solid #999; margin-top: 10px;">
-                              </td>
-                              <td style="border: none; vertical-align: bottom; text-align: right;">
-                                  <strong>日期：</strong> ${renderVisitDateStr()}
-                              </td>
-                          </tr>
-                      </table>
+                      <p style="line-height: 1.6;">本人已由個管員清楚說明「長照服務計畫」及「預估費用明細」。實際收費依據提供之服務次數與時數為準，超出政府補助額度之部分需全額自費負擔。</p>
+                      <table style="margin-top: 50px; border: none;"><tr><td style="border: none; vertical-align: bottom;"><strong>家屬 / 案主簽名：</strong><br><img src="${dataUrl}" width="300" height="150" style="object-fit: contain; border-bottom: 1px solid #999; margin-top: 10px;"></td><td style="border: none; vertical-align: bottom; text-align: right;"><strong>日期：</strong> ${visitDate ? formatDate(visitDate, true) : '___年___月___日'}</td></tr></table>
                   </div>
               </body>
-              </html>
-              `;
+              </html>`;
 
               const blob = new Blob(['\ufeff', wordHtmlContent], { type: 'application/msword' });
-              const url = URL.createObjectURL(blob);
               const link = document.createElement('a');
-              link.href = url;
-              // 提醒：我們仍然必須保留 .doc 副檔名，供 Word 開啟後再另存新檔
+              link.href = URL.createObjectURL(blob);
               link.download = `${safeVillage}-${safeName}-${safeDate}.doc`;
-              
-              document.body.appendChild(link);
               link.click();
-              document.body.removeChild(link);
-              URL.revokeObjectURL(url);
               
               setTimeout(() => setIsExporting(false), 500);
           };
 
           return (
-            <div className="relative">
+            <div className="relative animate-spring-up">
+                {showSignModal && <SignaturePad onSave={handleExport} onCancel={() => setShowSignModal(false)} />}
+                {showManagerModal && <OptionEditor title="個管人員" options={managers} onAdd={v => setManagers([...managers, v])} onDelete={v => setManagers(managers.filter(i => i !== v))} onClose={() => setShowManagerModal(false)} />}
 
-                {/* 簽名 Modal */}
-                {showSignModal && (
-                    <SignaturePad 
-                        onSave={handleExport} 
-                        onCancel={() => setShowSignModal(false)} 
-                    />
-                )}
+                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div className="lg:col-span-2 space-y-6">
+                        <Card>
+                            <div className="mb-5 border-b border-gray-100 pb-4">
+                                <h3 className="font-semibold text-lg text-gray-900 tracking-tight">個案基本資料</h3>
+                            </div>
 
-                {/* 主 UI */}
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 animate-fade-in">
-                <div className="lg:col-span-2 space-y-6">
-                    <Card>
-                        {/* 頂部：標題與 Logo 設定 */}
-                        <div className="flex justify-between items-center mb-4 pb-4 border-b border-gray-100">
-                            <h3 className="font-bold text-lg text-gray-800">個案基本資料</h3>
-                            <div className="flex items-center gap-3">
-                                {logoBase64 && <img src={logoBase64} alt="Logo" className="h-8 max-w-[120px] object-contain border rounded p-1" />}
-                                <label className="cursor-pointer bg-white border border-gray-300 text-gray-700 hover:bg-gray-50 px-3 py-1.5 rounded text-xs font-bold shadow-sm transition-colors">
-                                    {logoBase64 ? '更換機構 Logo' : '上傳表頭 Logo'}
-                                    <input type="file" accept="image/*" onChange={handleLogoUpload} className="hidden" />
-                                </label>
-                                {logoBase64 && <button onClick={() => {setLogoBase64(''); localStorage.removeItem('ltc_logo');}} className="text-red-400 hover:text-red-600" title="移除 Logo"><Trash2 size={16}/></button>}
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5 pb-5 border-b border-gray-100/60">
+                                <div><Label>個案姓名</Label><input type="text" value={caseName} onChange={e => setCaseName(e.target.value)} placeholder="請輸入姓名" className="w-full apple-input bg-gray-50"/></div>
+                                <div><Label>區別</Label><select value={district} onChange={e => setDistrict(e.target.value)} className="w-full apple-input bg-gray-50"><option value="">選擇區別</option><option value="東區">東區</option><option value="西區">西區</option></select></div>
+                                <div><Label>里別</Label><select value={village} onChange={e => setVillage(e.target.value)} disabled={!district} className="w-full apple-input bg-gray-50"><option value="">選擇里別</option>{district && CHIAYI_VILLAGES[district].map(v => <option key={v} value={v}>{v}</option>)}</select></div>
                             </div>
-                        </div>
 
-                        {/* 第一列：基本資料 */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4 pb-6 border-b border-gray-100">
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-1">個案姓名</label>
-                                <input type="text" value={caseName} onChange={e => setCaseName(e.target.value)} placeholder="請輸入姓名" className="w-full p-2 border border-gray-300 rounded focus:ring-teal-500 focus:border-teal-500"/>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <div className="flex justify-between"><Label>個管人員</Label><button type="button" onClick={()=>setShowManagerModal(true)} className="text-[10px] text-apple-blue font-bold uppercase">編輯</button></div>
+                                    <select value={caseManager} onChange={e => setCaseManager(e.target.value)} className="w-full apple-input bg-gray-50"><option value="">選擇個管</option>{managers.map(m => <option key={m} value={m}>{m}</option>)}</select>
+                                </div>
+                                <div><Label>家訪日期</Label><input type="date" value={visitDate} onChange={e => setVisitDate(e.target.value)} className="w-full apple-input bg-gray-50"/></div>
+                                <div className="md:col-span-2 mt-2">
+                                    <Label>家訪類別 (可複選)</Label>
+                                    <div className="flex flex-wrap gap-4 mt-2">
+                                        {VISIT_OPTIONS.map(opt => (
+                                            <label key={opt} className="flex items-center gap-2 cursor-pointer group">
+                                                <input type="checkbox" checked={visitTypes.includes(opt)} onChange={() => handleVisitTypeToggle(opt)} className="apple-checkbox"/>
+                                                <span className={`text-sm font-medium transition-colors ${visitTypes.includes(opt) ? 'text-gray-900' : 'text-gray-500 group-hover:text-gray-700'}`}>{opt}</span>
+                                            </label>
+                                        ))}
+                                    </div>
+                                </div>
                             </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-1">區別</label>
-                                <select value={district} onChange={e => setDistrict(e.target.value)} className="w-full p-2 border border-gray-300 rounded focus:ring-teal-500 focus:border-teal-500">
-                                    <option value="">選擇區別</option>
-                                    <option value="東區">東區</option>
-                                    <option value="西區">西區</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-1">里別</label>
-                                <select value={village} onChange={e => setVillage(e.target.value)} disabled={!district} className="w-full p-2 border border-gray-300 rounded focus:ring-teal-500 focus:border-teal-500 disabled:bg-gray-100">
-                                    <option value="">選擇里別</option>
-                                    {district && CHIAYI_VILLAGES[district].map(v => (
-                                        <option key={v} value={v}>{v}</option>
-                                    ))}
-                                </select>
-                            </div>
-                        </div>
+                        </Card>
 
-                        {/* 第二列：訪視與個管資料 */}
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6 pb-6 border-b border-gray-100">
-                            <div className="flex gap-2 items-end">
-                                <div className="flex-1">
-                                    <label className="block text-sm font-bold text-gray-700 mb-1">個管人員</label>
-                                    <select value={caseManager} onChange={e => setCaseManager(e.target.value)} className="w-full p-2 border border-gray-300 rounded focus:ring-teal-500 focus:border-teal-500">
-                                        <option value="">選擇個管</option>
-                                        {managers.map(m => <option key={m} value={m}>{m}</option>)}
+                        <Card>
+                            <h3 className="font-semibold text-lg text-gray-900 tracking-tight mb-5 border-b border-gray-100 pb-4">服務項目安排</h3>
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-5">
+                                <div><Label>長照等級</Label><select value={level} onChange={e => setLevel(e.target.value)} className="w-full apple-input bg-gray-50">{[2,3,4,5,6,7,8].map(l => <option key={l} value={l}>第 {l} 級</option>)}</select></div>
+                                <div><Label>福利身分</Label><select value={welfareStatus} onChange={e => setWelfareStatus(e.target.value)} className="w-full apple-input bg-gray-50"><option value="general">一般戶 (16%)</option><option value="mid-low">中低收 (5%)</option><option value="low">低收 (0%)</option></select></div>
+                                <div><Label>服務類別</Label><select value={selectedCat} onChange={e => {setSelectedCat(e.target.value); setSelectedItem('');}} className="w-full apple-input bg-gray-50">{SERVICE_DATA.map(c => <option key={c.code} value={c.code}>{c.category}</option>)}</select></div>
+                            </div>
+                            <div className="flex gap-3 items-end">
+                                <div className="flex-[2]">
+                                    <Label>項目選擇</Label>
+                                    <select value={selectedItem} onChange={e => setSelectedItem(e.target.value)} className="w-full apple-input bg-gray-50">
+                                        <option value="">請選擇服務...</option>
+                                        {items.filter(i => i.level === -1 || i.level === parseInt(level)).map(i => <option key={i.id} value={i.id}>{i.id} {i.name} (${i.price})</option>)}
                                     </select>
                                 </div>
-                                <Button type="button" variant="secondary" onClick={() => setShowManagerModal(true)} className="px-2 mb-0 h-[42px]"><Settings size={18}/></Button>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-bold text-gray-700 mb-1">家訪日期</label>
-                                <input type="date" value={visitDate} onChange={e => setVisitDate(e.target.value)} className="w-full p-2 border border-gray-300 rounded focus:ring-teal-500 focus:border-teal-500"/>
-                            </div>
-                            <div className="md:col-span-2 mt-2">
-                                <label className="block text-sm font-bold text-gray-700 mb-2">家訪類別 (可複選)</label>
-                                <div className="flex flex-wrap gap-4">
-                                    {VISIT_OPTIONS.map(opt => (
-                                        <label key={opt} className="flex items-center gap-1.5 text-sm cursor-pointer text-gray-700 hover:text-teal-700">
-                                            <input 
-                                                type="checkbox" 
-                                                checked={visitTypes.includes(opt)} 
-                                                onChange={() => handleVisitTypeToggle(opt)} 
-                                                className="w-4 h-4 rounded text-teal-600 focus:ring-teal-500 border-gray-300" 
-                                            />
-                                            {opt}
-                                        </label>
-                                    ))}
+                                <div className="flex-1">
+                                    <Label>數量</Label>
+                                    <input type="number" min="1" value={qty} onChange={e => setQty(e.target.value)} placeholder="次數" className="w-full apple-input bg-gray-50"/>
                                 </div>
+                                <Button onClick={addToCart} disabled={!selectedItem} className="h-[42px] px-6">加入</Button>
                             </div>
-                        </div>
+                        </Card>
 
-                        {/* 第三列：額度試算選單 */}
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                            <div>
-                                <label className="block text-sm font-medium mb-1">長照等級</label>
-                                <select value={level} onChange={e => setLevel(e.target.value)} className="w-full p-2 border rounded">
-                                    {[2,3,4,5,6,7,8].map(l => <option key={l} value={l}>等級 {l}</option>)}
-                                </select>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium mb-1">福利身分</label>
-                                <select value={welfareStatus} onChange={e => setWelfareStatus(e.target.value)} className="w-full p-2 border rounded">
-                                    <option value="general">一般戶 (16%)</option>
-                                    <option value="mid-low">中低收入戶 (5%)</option>
-                                    <option value="low">低收入戶 (0%)</option>
-                                </select>
-                            </div>
-                            <div>
-                                <label className="block text-sm font-medium mb-1">服務類別</label>
-                                <select value={selectedCat} onChange={e => {setSelectedCat(e.target.value); setSelectedItem('');}} className="w-full p-2 border rounded">
-                                    {SERVICE_DATA.map(c => <option key={c.code} value={c.code}>{c.category}</option>)}
-                                </select>
-                            </div>
-                        </div>
-                        <div className="flex gap-4 items-end">
-                            <div className="flex-[2]">
-                                <label className="block text-sm font-medium mb-1">服務項目</label>
-                                <select value={selectedItem} onChange={e => setSelectedItem(e.target.value)} className="w-full p-2 border rounded">
-                                    <option value="">請選擇</option>
-                                    {items.filter(i => i.level === -1 || i.level === parseInt(level)).map(i => <option key={i.id} value={i.id}>{i.id} {i.name} (${i.price})</option>)}
-                                </select>
-                            </div>
-                            <div className="flex-1">
-                                <input type="number" value={qty} onChange={e => setQty(e.target.value)} placeholder="數量" className="w-full p-2 border rounded"/>
-                            </div>
-                            <Button onClick={addToCart} disabled={!selectedItem}>加入</Button>
-                        </div>
-                    </Card>
-                    <div className="space-y-2">
-                        {cart.map(item => (
-                            <div key={item.id} className="flex justify-between items-center bg-white p-3 rounded-lg border border-gray-200 shadow-sm">
-                                <div className="flex items-center gap-2">
-                                    <div className="bg-teal-100 text-teal-800 text-xs font-bold px-2 py-1 rounded">{item.id}</div>
-                                    <span className="text-gray-700 font-medium">{item.name}</span>
-                                    <span className="text-gray-400 text-sm">x {item.quantity}</span>
+                        <div className="space-y-3">
+                            {cart.map(item => (
+                                <div key={item.id} className="flex justify-between items-center bg-white p-4 rounded-[20px] shadow-sm border border-gray-100 transition-all hover:shadow-md">
+                                    <div className="flex items-center gap-3">
+                                        <div className="bg-gray-100 text-gray-600 text-xs font-bold px-2.5 py-1 rounded-lg tracking-wider">{item.id}</div>
+                                        <span className="text-gray-800 font-medium text-sm">{item.name}</span>
+                                        <span className="text-apple-textSecondary text-xs">x {item.quantity}</span>
+                                    </div>
+                                    <div className="flex items-center gap-4">
+                                        <span className="font-semibold text-gray-900">${(item.price * item.quantity).toLocaleString()}</span>
+                                        <button onClick={() => setCart(c => c.filter(i => i.id !== item.id))} className="text-gray-300 hover:text-red-500 bg-gray-50 hover:bg-red-50 p-1.5 rounded-full transition-colors"><Trash2 size={16}/></button>
+                                    </div>
                                 </div>
-                                <div className="flex items-center gap-3">
-                                    <span className="font-bold text-gray-800">${(item.price * item.quantity).toLocaleString()}</span>
-                                    <button onClick={() => setCart(c => c.filter(i => i.id !== item.id))} className="text-red-400 hover:text-red-600"><Trash2 size={16}/></button>
+                            ))}
+                            {cart.length === 0 && <div className="text-center text-apple-textSecondary text-sm py-10 bg-gray-50/50 rounded-[20px] border border-dashed border-gray-200">服務清單目前是空的</div>}
+                        </div>
+                    </div>
+
+                    <div className="lg:col-span-1">
+                        <div className="sticky top-20 apple-glass rounded-[28px] p-6 shadow-apple flex flex-col gap-6">
+                            <h3 className="font-semibold text-lg text-gray-900 tracking-tight">財務摘要</h3>
+                            
+                            <div>
+                                <div className="flex justify-between text-xs mb-2 items-center">
+                                    <span className="text-apple-textSecondary font-medium flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-blue-500"></span>照顧及專業</span>
+                                    <span className="font-semibold text-gray-900">總額 ${summary.care.limit.toLocaleString()}</span>
+                                </div>
+                                <div className="w-full bg-gray-200/60 h-1.5 rounded-full overflow-hidden mb-2">
+                                    <div className={`h-full transition-all duration-500 ease-out rounded-full ${summary.care.remaining < 0 ? 'bg-red-500' : 'bg-blue-500'}`} style={{width: `${Math.min((summary.care.used/summary.care.limit)*100 || 0, 100)}%`}}></div>
+                                </div>
+                                <div className="flex justify-between text-[11px]">
+                                    <span className="text-apple-textSecondary">已用 <span className="font-medium text-gray-900">${summary.care.used.toLocaleString()}</span></span>
+                                    <span className={summary.care.remaining < 0 ? 'text-red-500 font-medium' : 'text-gray-500'}>剩餘 ${summary.care.remaining.toLocaleString()}</span>
                                 </div>
                             </div>
-                        ))}
-                        {cart.length === 0 && <div className="text-center text-gray-400 py-8">購物車是空的</div>}
+
+                            <div>
+                                <div className="flex justify-between text-xs mb-2 items-center">
+                                    <span className="text-apple-textSecondary font-medium flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-purple-500"></span>喘息服務</span>
+                                    <span className="font-semibold text-gray-900">總額 ${summary.respite.limit.toLocaleString()}</span>
+                                </div>
+                                <div className="w-full bg-gray-200/60 h-1.5 rounded-full overflow-hidden mb-2">
+                                    <div className={`h-full transition-all duration-500 ease-out rounded-full ${summary.respite.remaining < 0 ? 'bg-red-500' : 'bg-purple-500'}`} style={{width: `${Math.min((summary.respite.used/summary.respite.limit)*100 || 0, 100)}%`}}></div>
+                                </div>
+                                <div className="flex justify-between text-[11px]">
+                                    <span className="text-apple-textSecondary">已用 <span className="font-medium text-gray-900">${summary.respite.used.toLocaleString()}</span></span>
+                                    <span className={summary.respite.remaining < 0 ? 'text-red-500 font-medium' : 'text-gray-500'}>剩餘 ${summary.respite.remaining.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex justify-between text-xs mb-2 items-center">
+                                    <span className="text-apple-textSecondary font-medium flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-orange-500"></span>交通接送</span>
+                                    <span className="font-semibold text-gray-900">總額 ${summary.transport.limit.toLocaleString()}</span>
+                                </div>
+                                <div className="w-full bg-gray-200/60 h-1.5 rounded-full overflow-hidden mb-2">
+                                    <div className={`h-full transition-all duration-500 ease-out rounded-full ${summary.transport.remaining < 0 ? 'bg-red-500' : 'bg-orange-500'}`} style={{width: `${Math.min((summary.transport.used/summary.transport.limit)*100 || 0, 100)}%`}}></div>
+                                </div>
+                                <div className="flex justify-between text-[11px]">
+                                    <span className="text-apple-textSecondary">已用 <span className="font-medium text-gray-900">${summary.transport.used.toLocaleString()}</span></span>
+                                    <span className={summary.transport.remaining < 0 ? 'text-red-500 font-medium' : 'text-gray-500'}>剩餘 ${summary.transport.remaining.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <div>
+                                <div className="flex justify-between text-xs mb-2 items-center">
+                                    <span className="text-apple-textSecondary font-medium flex items-center gap-1.5"><span className="w-2 h-2 rounded-full bg-green-500"></span>輔具改善 <span className="text-[9px] bg-gray-100 text-gray-500 px-1 rounded">3年</span></span>
+                                    <span className="font-semibold text-gray-900">總額 ${summary.device.limit.toLocaleString()}</span>
+                                </div>
+                                <div className="w-full bg-gray-200/60 h-1.5 rounded-full overflow-hidden mb-2">
+                                    <div className={`h-full transition-all duration-500 ease-out rounded-full ${summary.device.remaining < 0 ? 'bg-red-500' : 'bg-green-500'}`} style={{width: `${Math.min((summary.device.used/summary.device.limit)*100 || 0, 100)}%`}}></div>
+                                </div>
+                                <div className="flex justify-between text-[11px]">
+                                    <span className="text-apple-textSecondary">已用 <span className="font-medium text-gray-900">${summary.device.used.toLocaleString()}</span></span>
+                                    <span className={summary.device.remaining < 0 ? 'text-red-500 font-medium' : 'text-gray-500'}>剩餘 ${summary.device.remaining.toLocaleString()}</span>
+                                </div>
+                            </div>
+
+                            <div className="mt-2 pt-5 border-t border-gray-100">
+                                <div className="space-y-2 mb-6 text-sm">
+                                    <div className="flex justify-between">
+                                        <span className="text-apple-textSecondary">應繳部分負擔</span>
+                                        <span className="font-semibold text-gray-900">${(summary.care.copayment + summary.respite.copayment + summary.transport.copayment + summary.device.copayment).toLocaleString()}</span>
+                                    </div>
+                                    {(summary.care.outOfPocket + summary.respite.outOfPocket + summary.transport.outOfPocket + summary.device.outOfPocket) > 0 && (
+                                        <div className="flex justify-between text-red-500">
+                                            <span>超額自費 (100%)</span>
+                                            <span className="font-semibold">${(summary.care.outOfPocket + summary.respite.outOfPocket + summary.transport.outOfPocket + summary.device.outOfPocket).toLocaleString()}</span>
+                                        </div>
+                                    )}
+                                </div>
+                                <div className="flex justify-between items-end mb-6 bg-apple-blue/5 p-4 rounded-2xl">
+                                    <span className="text-xs font-semibold text-apple-blue uppercase tracking-wider">預估應繳總額</span>
+                                    <span className="text-3xl font-bold text-apple-blue tracking-tight">${summary.totalPay.toLocaleString()}</span>
+                                </div>
+                                <Button onClick={() => setShowSignModal(true)} disabled={cart.length === 0 || isExporting} className="w-full py-3.5 shadow-md shadow-blue-500/20">{isExporting ? '處理中...' : <><FileText size={18}/> 簽名匯出 Word</>}</Button>
+                            </div>
+                        </div>
                     </div>
                 </div>
-                <div className="lg:col-span-1 flex flex-col h-full">
-                    <Card className="sticky top-6 border-t-4 border-t-teal-500 flex flex-col h-full">
-                        <h3 className="font-bold text-lg mb-4">費用試算</h3>
-                        
-                        {/* 照顧及專業服務區塊 */}
-                        <div className="mb-3">
-                            <h4 className="text-xs font-bold text-gray-700 mb-1 border-b pb-1 flex justify-between items-center">
-                                <span>照顧及專業服務</span>
-                                <span className="text-[10px] font-normal text-teal-700 bg-teal-50 border border-teal-100 px-2 py-0.5 rounded-full">每月額度</span>
-                            </h4>
-                            <div className="space-y-1 text-xs">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">總額度</span>
-                                    <span className="font-bold">${summary.care.limit.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between text-teal-600">
-                                    <span>已用額度</span>
-                                    <span className="font-bold">${summary.care.used.toLocaleString()}</span>
-                                </div>
-                                <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden my-1">
-                                    <div className={`h-full transition-all ${summary.care.remaining < 0 ? 'bg-red-500' : 'bg-teal-500'}`} style={{width: `${Math.min((summary.care.used/summary.care.limit)*100 || 0, 100)}%`}}></div>
-                                </div>
-                                <div className={`flex justify-between ${summary.care.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                    <span>剩餘額度</span>
-                                    <span className="font-bold">${summary.care.remaining.toLocaleString()}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* 喘息服務區塊 */}
-                        <div className="mb-3">
-                            <h4 className="text-xs font-bold text-gray-700 mb-1 border-b pb-1 flex justify-between items-center">
-                                <span>喘息服務</span>
-                                <span className="text-[10px] font-normal text-purple-700 bg-purple-50 border border-purple-100 px-2 py-0.5 rounded-full">每年額度</span>
-                            </h4>
-                            <div className="space-y-1 text-xs">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">總額度</span>
-                                    <span className="font-bold">${summary.respite.limit.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between text-purple-600">
-                                    <span>已用額度</span>
-                                    <span className="font-bold">${summary.respite.used.toLocaleString()}</span>
-                                </div>
-                                <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden my-1">
-                                    <div className={`h-full transition-all ${summary.respite.remaining < 0 ? 'bg-red-500' : 'bg-purple-500'}`} style={{width: `${Math.min((summary.respite.used/summary.respite.limit)*100 || 0, 100)}%`}}></div>
-                                </div>
-                                <div className={`flex justify-between ${summary.respite.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                    <span>剩餘額度</span>
-                                    <span className="font-bold">${summary.respite.remaining.toLocaleString()}</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        {/* 交通接送區塊 */}
-                        <div className="mb-3">
-                            <h4 className="text-xs font-bold text-gray-700 mb-1 border-b pb-1 flex justify-between items-center">
-                                <span>交通接送服務</span>
-                                <span className="text-[10px] font-normal text-orange-700 bg-orange-50 border border-orange-100 px-2 py-0.5 rounded-full">每月額度</span>
-                            </h4>
-                            <div className="space-y-1 text-xs">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">總額度</span>
-                                    <span className="font-bold">${summary.transport.limit.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between text-orange-600">
-                                    <span>已用額度</span>
-                                    <span className="font-bold">${summary.transport.used.toLocaleString()}</span>
-                                </div>
-                                <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden my-1">
-                                    <div className={`h-full transition-all ${summary.transport.remaining < 0 ? 'bg-red-500' : 'bg-orange-500'}`} style={{width: `${Math.min((summary.transport.used/summary.transport.limit)*100 || 0, 100)}%`}}></div>
-                                </div>
-                                <div className={`flex justify-between ${summary.transport.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                    <span>剩餘額度</span>
-                                    <span className="font-bold">${summary.transport.remaining.toLocaleString()}</span>
-                                </div>
-                            </div>
-                        </div>
-
-                        {/* 輔具及無障礙區塊 */}
-                        <div className="mb-3">
-                            <h4 className="text-xs font-bold text-gray-700 mb-1 border-b pb-1 flex justify-between items-center">
-                                <span>輔具及無障礙改善</span>
-                                <span className="text-[10px] font-normal text-blue-700 bg-blue-50 border border-blue-100 px-2 py-0.5 rounded-full">3年額度</span>
-                            </h4>
-                            <div className="space-y-1 text-xs">
-                                <div className="flex justify-between">
-                                    <span className="text-gray-600">總額度</span>
-                                    <span className="font-bold">${summary.device.limit.toLocaleString()}</span>
-                                </div>
-                                <div className="flex justify-between text-blue-600">
-                                    <span>已用額度</span>
-                                    <span className="font-bold">${summary.device.used.toLocaleString()}</span>
-                                </div>
-                                <div className="w-full bg-gray-100 h-1.5 rounded-full overflow-hidden my-1">
-                                    <div className={`h-full transition-all ${summary.device.remaining < 0 ? 'bg-red-500' : 'bg-blue-500'}`} style={{width: `${Math.min((summary.device.used/summary.device.limit)*100 || 0, 100)}%`}}></div>
-                                </div>
-                                <div className={`flex justify-between ${summary.device.remaining < 0 ? 'text-red-600' : 'text-green-600'}`}>
-                                    <span>剩餘額度</span>
-                                    <span className="font-bold">${summary.device.remaining.toLocaleString()}</span>
-                                </div>
-                            </div>
-                        </div>
-                        
-                        <hr className="my-3 border-gray-200" />
-                        
-                        <div className="space-y-1 mb-4 text-xs">
-                            <div className="flex justify-between">
-                                <span className="text-gray-600">部分負擔 (依各項目比例)</span>
-                                <span className="font-bold">${(summary.care.copayment + summary.respite.copayment + summary.transport.copayment + summary.device.copayment).toLocaleString()}</span>
-                            </div>
-                            {(summary.care.outOfPocket + summary.respite.outOfPocket + summary.transport.outOfPocket + summary.device.outOfPocket) > 0 && (
-                                <div className="flex justify-between text-red-600">
-                                    <span>超額自費 (100%)</span>
-                                    <span className="font-bold">${(summary.care.outOfPocket + summary.respite.outOfPocket + summary.transport.outOfPocket + summary.device.outOfPocket).toLocaleString()}</span>
-                                </div>
-                            )}
-                        </div>
-
-                        <div className="p-3 bg-gray-800 text-white rounded-lg flex justify-between items-center shadow-md mb-4">
-                            <span className="font-medium text-sm">預估應繳總額</span>
-                            <span className="text-xl font-bold text-yellow-400">${summary.totalPay.toLocaleString()}</span>
-                        </div>
-
-                        {/* Word 單軌匯出按鈕區 */}
-                        <div className="mt-auto pt-4 flex flex-col gap-2 border-t border-gray-100">
-                            <Button 
-                                onClick={() => setShowSignModal(true)} 
-                                disabled={cart.length === 0 || isExporting}
-                                variant="indigo"
-                                className="w-full py-3 shadow-md text-lg"
-                            >
-                                {isExporting ? '匯出中...' : <><FileText /> 簽名並匯出 Word 檔 (.doc)</>}
-                            </Button>
-                        </div>
-                        
-                        <div className="mt-3 text-[10px] leading-tight text-gray-500 space-y-1">
-                            <p>* 照顧專業及交通為<strong className="text-gray-700">每月</strong>額度，喘息為<strong className="text-gray-700">每年</strong>額度，輔具為<strong className="text-gray-700">每3年</strong>額度。</p>
-                            <p>* 交通接送獨立額度以嘉義市標準(1680)試算。</p>
-                            <p>* 聘有外看時，照顧額度依規定折算 30%，<strong className="text-purple-600">其他額度不受影響</strong>。</p>
-                            <p>* Word 檔採相容模式匯出，若需 .docx 格式，請於開啟檔案後「另存新檔」。</p>
-                        </div>
-                    </Card>
-                </div>
-                </div>
-
-                {/* 個管人員編輯 Modal */}
-                {showManagerModal && (
-                    <OptionEditor 
-                        title="個管人員" 
-                        options={managers} 
-                        onAdd={val => setManagers(p => [...p, val])} 
-                        onDelete={val => setManagers(p => p.filter(i => i !== val))} 
-                        onClose={() => setShowManagerModal(false)} 
-                    />
-                )}
             </div>
           );
         }
 
-        // ==========================================
-        //  管理追蹤 (Management) 
-        // ==========================================
-
-        const OptionEditor = ({ title, options, onAdd, onDelete, onClose }) => {
-            const [val, setVal] = useState('');
-            return (
-                <Modal title={`編輯${title}`} onClose={onClose}>
-                    <div className="flex gap-2 mb-4">
-                        <input value={val} onChange={e => setVal(e.target.value)} className="flex-1 border rounded px-3 py-2" placeholder="新增選項..."/>
-                        <Button onClick={() => { if(val.trim()){onAdd(val.trim()); setVal('');} }} disabled={!val.trim()}>新增</Button>
-                    </div>
-                    <div className="max-h-60 overflow-y-auto space-y-2">
-                        {options.map((opt, i) => (
-                            <div key={i} className="flex justify-between items-center bg-gray-50 px-3 py-2 rounded">
-                                <span>{opt}</span>
-                                <button onClick={() => onDelete(opt)} className="text-red-400 hover:text-red-600"><Trash2 size={16}/></button>
-                            </div>
-                        ))}
-                    </div>
-                </Modal>
-            );
-        };
-
         function TransportManager() {
             const [cases, setCases] = useState(() => JSON.parse(localStorage.getItem('ltc_transport_cases') || '[]'));
-            const [providers, setProviders] = useState(() => JSON.parse(localStorage.getItem('ltc_opt_providers') || '["陽明", "嘉基", "全台通", "瑞泰"]'));
+            const [providers, setProviders] = useState(() => JSON.parse(localStorage.getItem('ltc_opt_providers') || '["陽明車隊", "嘉基交通", "全台通", "瑞泰"]'));
             const [showForm, setShowForm] = useState(false);
-            const [editingId, setEditingId] = useState(null);
             const [editModal, setEditModal] = useState(false);
-            const [deleteId, setDeleteId] = useState(null);
-            
-            const initialForm = { 
-                name: '', idNumber: '', level: '2', 
-                rideTime: '', returnTime: '', 
-                sharedCount: 0, sharedWithFamily: false, sharedWithAide: false, wheelchair: 'no', 
-                provider: '', origin: '', destination: '', notes: '',
-                familyCount: 0, foreignCount: 0, aideCount: 0 
-            };
-            const [formData, setFormData] = useState(initialForm);
+            const [formData, setFormData] = useState({ name: '', idNumber: '', provider: '', rideTime: '', destination: '' });
 
-            useEffect(() => { localStorage.setItem('ltc_transport_cases', JSON.stringify(cases)); }, [cases]);
-            useEffect(() => { localStorage.setItem('ltc_opt_providers', JSON.stringify(providers)); }, [providers]);
+            useEffect(() => localStorage.setItem('ltc_transport_cases', JSON.stringify(cases)), [cases]);
+            useEffect(() => localStorage.setItem('ltc_opt_providers', JSON.stringify(providers)), [providers]);
 
             const handleSubmit = (e) => {
                 e.preventDefault();
-                const newItem = { ...formData, id: editingId || Date.now().toString() };
-                setCases(prev => editingId ? prev.map(c => c.id === editingId ? newItem : c) : [newItem, ...prev]);
-                setShowForm(false); setEditingId(null); setFormData(initialForm);
-            };
-
-            const confirmDelete = () => {
-                if (deleteId) {
-                    setCases(prev => prev.filter(c => c.id !== deleteId));
-                    setDeleteId(null);
-                }
+                setCases([{...formData, id: Date.now().toString()}, ...cases]);
+                setShowForm(false); setFormData({ name: '', idNumber: '', provider: '', rideTime: '', destination: '' });
             };
 
             return (
-                <div className="animate-fade-in space-y-6">
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-xl font-bold text-gray-800">交通車預約追蹤</h2>
-                        <Button onClick={() => { setShowForm(true); setEditingId(null); setFormData(initialForm); }}><Plus size={18}/> 新增預約</Button>
+                <div className="animate-spring-up space-y-6">
+                    <div className="flex justify-between items-center mb-2">
+                        <div>
+                            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">交通車預約</h2>
+                            <p className="text-sm text-apple-textSecondary mt-1">管理與追蹤個案派車紀錄</p>
+                        </div>
+                        <Button onClick={() => setShowForm(true)}><Plus size={18}/> 新增預約</Button>
                     </div>
 
                     {showForm && (
-                        <Card className="border-t-4 border-t-teal-500">
-                             <h3 className="font-bold text-lg mb-4">{editingId ? '編輯預約' : '新增預約'}</h3>
+                        <Card className="border border-gray-200">
+                             <h3 className="font-semibold text-lg mb-5 text-gray-900">新增預約單</h3>
                              <form onSubmit={handleSubmit} className="space-y-4">
                                 <div className="grid grid-cols-2 gap-4">
-                                    <input placeholder="個案姓名" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="border p-2 rounded"/>
-                                    <input placeholder="身分證號" value={formData.idNumber} onChange={e => setFormData({...formData, idNumber: e.target.value})} className="border p-2 rounded"/>
-                                </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="flex gap-2">
-                                        <select required value={formData.provider} onChange={e => setFormData({...formData, provider: e.target.value})} className="border p-2 rounded flex-1">
-                                            <option value="">選擇車行</option>
-                                            {providers.map(p => <option key={p} value={p}>{p}</option>)}
-                                        </select>
-                                        <Button type="button" variant="secondary" onClick={() => setEditModal(true)} className="px-2"><Settings size={16}/></Button>
+                                    <div><Label>個案姓名</Label><input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full apple-input bg-gray-50"/></div>
+                                    <div>
+                                        <div className="flex justify-between"><Label>選擇車行</Label><button type="button" onClick={()=>setEditModal(true)} className="text-[10px] text-apple-blue font-bold uppercase">編輯選項</button></div>
+                                        <select required value={formData.provider} onChange={e => setFormData({...formData, provider: e.target.value})} className="w-full apple-input bg-gray-50"><option value="">請選擇</option>{providers.map(p => <option key={p} value={p}>{p}</option>)}</select>
                                     </div>
-                                    <select value={formData.level} onChange={e => setFormData({...formData, level: e.target.value})} className="border p-2 rounded">
-                                        {[2,3,4,5,6,7,8].map(l => <option key={l} value={l}>CMS {l}級</option>)}
-                                    </select>
-                                </div>
-                                
-                                {/* 新增：陪同人員資訊 */}
-                                <div className="grid grid-cols-3 gap-4 bg-gray-50 p-3 rounded">
-                                    <div><label className="text-xs font-bold text-gray-500 mb-1 block">家屬 (人)</label><input type="number" min="0" value={formData.familyCount} onChange={e => setFormData({...formData, familyCount: parseInt(e.target.value) || 0})} className="w-full border p-2 rounded bg-white"/></div>
-                                    <div><label className="text-xs font-bold text-gray-500 mb-1 block">外看 (人)</label><input type="number" min="0" value={formData.foreignCount} onChange={e => setFormData({...formData, foreignCount: parseInt(e.target.value) || 0})} className="w-full border p-2 rounded bg-white"/></div>
-                                    <div><label className="text-xs font-bold text-gray-500 mb-1 block">居服 (人)</label><input type="number" min="0" value={formData.aideCount} onChange={e => setFormData({...formData, aideCount: parseInt(e.target.value) || 0})} className="w-full border p-2 rounded bg-white"/></div>
-                                </div>
-
-                                <div className="grid grid-cols-2 gap-4">
-                                    <div><label className="text-xs text-gray-500">去程時間</label><input type="datetime-local" required value={formData.rideTime} onChange={e => setFormData({...formData, rideTime: e.target.value})} className="w-full border p-2 rounded"/></div>
-                                    <div><label className="text-xs text-gray-500">回程時間</label><input type="datetime-local" value={formData.returnTime} onChange={e => setFormData({...formData, returnTime: e.target.value})} className="w-full border p-2 rounded"/></div>
                                 </div>
                                 <div className="grid grid-cols-2 gap-4">
-                                    <input placeholder="起點" required value={formData.origin} onChange={e => setFormData({...formData, origin: e.target.value})} className="border p-2 rounded"/>
-                                    <input placeholder="終點" required value={formData.destination} onChange={e => setFormData({...formData, destination: e.target.value})} className="border p-2 rounded"/>
+                                    <div><Label>去程時間</Label><input type="datetime-local" required value={formData.rideTime} onChange={e => setFormData({...formData, rideTime: e.target.value})} className="w-full apple-input bg-gray-50"/></div>
+                                    <div><Label>目的地</Label><input required value={formData.destination} onChange={e => setFormData({...formData, destination: e.target.value})} className="w-full apple-input bg-gray-50"/></div>
                                 </div>
-                                <div className="flex justify-end gap-2 pt-2">
+                                <div className="flex justify-end gap-3 pt-4 border-t border-gray-100">
                                     <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>取消</Button>
-                                    <Button type="submit">儲存</Button>
+                                    <Button type="submit">確認新增</Button>
                                 </div>
                              </form>
                         </Card>
                     )}
 
-                    <div className="grid grid-cols-1 gap-4">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         {cases.map(item => (
-                            <Card key={item.id} className="hover:shadow-lg transition-shadow border-l-4 border-l-teal-500">
-                                <div className="flex justify-between items-start">
+                            <div key={item.id} className="bg-white p-5 rounded-[24px] shadow-sm border border-gray-100 hover:shadow-md transition-shadow relative overflow-hidden group">
+                                <div className="absolute top-0 left-0 w-1.5 h-full bg-apple-blue"></div>
+                                <div className="flex justify-between items-start ml-2">
                                     <div>
-                                        <h3 className="font-bold text-lg flex items-center gap-2">
+                                        <h3 className="font-bold text-gray-900 text-lg flex items-center gap-2 mb-1">
                                             {item.name} 
-                                            <span className="text-xs bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full">{item.provider}</span>
+                                            <span className="text-[10px] font-semibold bg-gray-100 text-gray-600 px-2 py-0.5 rounded-md uppercase tracking-wider">{item.provider}</span>
                                         </h3>
-                                        <div className="text-sm text-gray-500 mt-1 flex items-center gap-2">
-                                            <Clock size={14}/> {formatDate(item.rideTime)}
-                                            <span className="text-gray-300">|</span>
-                                            <MapPin size={14}/> {item.destination}
-                                        </div>
-                                        {/* 顯示陪同資訊 */}
-                                        {(item.familyCount > 0 || item.foreignCount > 0 || item.aideCount > 0) && (
-                                            <div className="flex gap-2 mt-2 text-xs font-bold">
-                                                {item.familyCount > 0 && <span className="bg-orange-100 text-orange-700 px-2 py-0.5 rounded">家屬: {item.familyCount}</span>}
-                                                {item.foreignCount > 0 && <span className="bg-blue-100 text-blue-700 px-2 py-0.5 rounded">外看: {item.foreignCount}</span>}
-                                                {item.aideCount > 0 && <span className="bg-purple-100 text-purple-700 px-2 py-0.5 rounded">居服: {item.aideCount}</span>}
-                                            </div>
-                                        )}
+                                        <div className="text-sm text-apple-textSecondary flex items-center gap-1.5 mb-1"><Clock size={14}/> {formatDate(item.rideTime)}</div>
+                                        <div className="text-sm text-gray-600 flex items-center gap-1.5"><MapPin size={14}/> 往 {item.destination}</div>
                                     </div>
-                                    <div className="flex gap-2">
-                                        <a href={generateGoogleCalendarLink(`[交通] ${item.name}`, `車行:${item.provider}\n起點:${item.origin}\n終點:${item.destination}`, item.origin, item.rideTime, item.returnTime)} target="_blank">
-                                            <Button variant="google" className="px-2 py-1 text-xs"><Calendar size={14}/></Button>
-                                        </a>
-                                        <Button variant="ghost" onClick={() => { setEditingId(item.id); setFormData(item); setShowForm(true); }} className="px-2 py-1"><Pencil size={16}/></Button>
-                                        <Button variant="ghost" onClick={() => setDeleteId(item.id)} className="px-2 py-1 text-red-400"><Trash2 size={16}/></Button>
-                                    </div>
-                                </div>
-                            </Card>
-                        ))}
-                        {cases.length === 0 && <div className="text-center text-gray-400 py-10">尚無預約資料</div>}
-                    </div>
-                    
-                    {editModal && <OptionEditor title="交通單位" options={providers} 
-                        onAdd={val => setProviders(p => [...p, val])} 
-                        onDelete={val => setProviders(p => p.filter(i => i !== val))} 
-                        onClose={() => setEditModal(false)} 
-                    />}
-
-                    {/* 刪除確認 Modal */}
-                    {deleteId && (
-                        <Modal title="確認刪除" onClose={() => setDeleteId(null)}>
-                            <div className="p-2">
-                                <p className="mb-6 text-gray-600">確定要刪除這筆預約資料嗎？此動作無法復原。</p>
-                                <div className="flex justify-end gap-3">
-                                    <Button variant="ghost" onClick={() => setDeleteId(null)}>取消</Button>
-                                    <Button variant="danger" onClick={confirmDelete}>確定刪除</Button>
+                                    <button onClick={() => setCases(cases.filter(c => c.id !== item.id))} className="text-gray-300 hover:text-red-500 bg-gray-50 p-2 rounded-full opacity-0 group-hover:opacity-100 transition-all"><Trash2 size={16}/></button>
                                 </div>
                             </div>
-                        </Modal>
-                    )}
+                        ))}
+                        {cases.length === 0 && <div className="col-span-2 text-center text-apple-textSecondary py-12">目前尚無預約紀錄</div>}
+                    </div>
+                    {editModal && <OptionEditor title="交通單位" options={providers} onAdd={v => setProviders([...providers, v])} onDelete={v => setProviders(providers.filter(i => i !== v))} onClose={() => setEditModal(false)} />}
                 </div>
             );
         }
 
         function ProfessionalManager() {
             const [cases, setCases] = useState(() => JSON.parse(localStorage.getItem('ltc_prof_cases') || '[]'));
-            const [units, setUnits] = useState(() => JSON.parse(localStorage.getItem('ltc_opt_units') || '["居護所A", "治療所B"]'));
-            const [profs, setProfs] = useState(() => JSON.parse(localStorage.getItem('ltc_opt_profs') || '["職能治療", "物理治療", "語言治療", "營養照護"]'));
             const [showForm, setShowForm] = useState(false);
-            const [editingId, setEditingId] = useState(null);
-            const [modalType, setModalType] = useState(null); // 'unit' or 'prof'
-            const [deleteId, setDeleteId] = useState(null);
+            const [formData, setFormData] = useState({ name: '', serviceCode: 'CA07', referralDate: '' });
 
-            const initialForm = { name: '', idNumber: '', serviceUnit: '', profession: [], serviceCode: '', serviceGoal: '', referralDate: '', firstServiceDate: '', firstReportDate: '', isExtended: false, closeDate: '' };
-            const [formData, setFormData] = useState(initialForm);
-
-            useEffect(() => { localStorage.setItem('ltc_prof_cases', JSON.stringify(cases)); }, [cases]);
-            useEffect(() => { localStorage.setItem('ltc_opt_units', JSON.stringify(units)); }, [units]);
-            useEffect(() => { localStorage.setItem('ltc_opt_profs', JSON.stringify(profs)); }, [profs]);
-
-            const handleProfChange = (p) => {
-                setFormData(prev => ({ ...prev, profession: prev.profession.includes(p) ? prev.profession.filter(x => x !== p) : [...prev.profession, p] }));
-            };
+            useEffect(() => localStorage.setItem('ltc_prof_cases', JSON.stringify(cases)), [cases]);
 
             const handleSubmit = (e) => {
                 e.preventDefault();
-                const newItem = { ...formData, id: editingId || Date.now().toString() };
-                setCases(prev => editingId ? prev.map(c => c.id === editingId ? newItem : c) : [newItem, ...prev]);
-                setShowForm(false); setEditingId(null); setFormData(initialForm);
-            };
-            
-            const confirmDelete = () => {
-                if (deleteId) {
-                    setCases(prev => prev.filter(c => c.id !== deleteId));
-                    setDeleteId(null);
-                }
+                setCases([{...formData, id: Date.now().toString()}, ...cases]);
+                setShowForm(false); setFormData({ name: '', serviceCode: 'CA07', referralDate: '' });
             };
 
             return (
-                <div className="animate-fade-in space-y-6">
-                    <div className="flex justify-between items-center">
-                        <h2 className="text-xl font-bold text-gray-800">專業服務照會追蹤</h2>
-                        <Button onClick={() => { setShowForm(true); setEditingId(null); setFormData(initialForm); }} variant="primary" className="bg-indigo-600 hover:bg-indigo-700"><Plus size={18}/> 新增案件</Button>
+                <div className="animate-spring-up space-y-6">
+                    <div className="flex justify-between items-center mb-2">
+                        <div>
+                            <h2 className="text-2xl font-bold text-gray-900 tracking-tight">專服照會追蹤</h2>
+                            <p className="text-sm text-apple-textSecondary mt-1">追蹤 C 碼復能與護理服務進度</p>
+                        </div>
+                        <Button onClick={() => setShowForm(true)} className="bg-purple-600 hover:bg-purple-700"><Plus size={18}/> 新增照會</Button>
                     </div>
 
                     {showForm && (
-                        <Card className="border-t-4 border-t-indigo-500">
-                             <h3 className="font-bold text-lg mb-4">{editingId ? '編輯案件' : '新增案件'}</h3>
+                        <Card className="border border-purple-100">
                              <form onSubmit={handleSubmit} className="space-y-4">
-                                <div className="grid grid-cols-2 gap-4">
-                                    <input placeholder="個案姓名" required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="border p-2 rounded"/>
-                                    <input placeholder="身分證號" value={formData.idNumber} onChange={e => setFormData({...formData, idNumber: e.target.value})} className="border p-2 rounded"/>
+                                <div className="grid grid-cols-3 gap-4">
+                                    <div><Label>個案姓名</Label><input required value={formData.name} onChange={e => setFormData({...formData, name: e.target.value})} className="w-full apple-input bg-gray-50"/></div>
+                                    <div><Label>服務碼別</Label><select value={formData.serviceCode} onChange={e => setFormData({...formData, serviceCode: e.target.value})} className="w-full apple-input bg-gray-50">{SERVICE_CODES.map(c => <option key={c.code} value={c.code}>{c.code}</option>)}</select></div>
+                                    <div><Label>照會日期</Label><input type="date" required value={formData.referralDate} onChange={e => setFormData({...formData, referralDate: e.target.value})} className="w-full apple-input bg-gray-50"/></div>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                                    <div className="flex gap-2">
-                                        <select value={formData.serviceUnit} onChange={e => setFormData({...formData, serviceUnit: e.target.value})} className="border p-2 rounded flex-1">
-                                            <option value="">選擇服務單位</option>
-                                            {units.map(u => <option key={u} value={u}>{u}</option>)}
-                                        </select>
-                                        <Button type="button" variant="secondary" onClick={() => setModalType('unit')} className="px-2"><Settings size={16}/></Button>
-                                    </div>
-                                    <select value={formData.serviceCode} onChange={e => setFormData({...formData, serviceCode: e.target.value})} className="border p-2 rounded">
-                                        <option value="">選擇碼別</option>
-                                        {SERVICE_CODES.map(c => <option key={c.code} value={c.code}>{c.code} {c.name}</option>)}
-                                    </select>
-                                </div>
-                                <div>
-                                    <div className="flex justify-between text-sm text-gray-600 mb-1">
-                                        <span>專業職種 (複選)</span>
-                                        <button type="button" onClick={() => setModalType('prof')} className="text-indigo-600 flex items-center gap-1"><Settings size={12}/>編輯</button>
-                                    </div>
-                                    <div className="flex flex-wrap gap-2">
-                                        {profs.map(p => (
-                                            <button key={p} type="button" onClick={() => handleProfChange(p)} 
-                                                className={`px-3 py-1 rounded border text-sm ${formData.profession.includes(p) ? 'bg-indigo-100 border-indigo-500 text-indigo-700' : 'bg-white text-gray-600'}`}>
-                                                {p}
-                                            </button>
-                                        ))}
-                                    </div>
-                                </div>
-                                <input placeholder="服務目標" value={formData.serviceGoal} onChange={e => setFormData({...formData, serviceGoal: e.target.value})} className="w-full border p-2 rounded"/>
-                                <div className="grid grid-cols-2 gap-4 bg-gray-50 p-3 rounded">
-                                    <div><label className="text-xs font-bold text-gray-500">照會時間</label><input type="datetime-local" required value={formData.referralDate} onChange={e => setFormData({...formData, referralDate: e.target.value})} className="w-full border p-1 rounded"/></div>
-                                    <div><label className="text-xs font-bold text-gray-500">首次服務</label><input type="datetime-local" value={formData.firstServiceDate} onChange={e => {
-                                        const d = new Date(e.target.value);
-                                        d.setDate(d.getDate() + 7);
-                                        setFormData({...formData, firstServiceDate: e.target.value, firstReportDate: d.toISOString().split('T')[0]});
-                                    }} className="w-full border p-1 rounded"/></div>
-                                </div>
-                                <div className="flex justify-end gap-2 pt-2">
+                                <div className="flex justify-end gap-3 pt-2">
                                     <Button type="button" variant="ghost" onClick={() => setShowForm(false)}>取消</Button>
-                                    <Button type="submit" variant="primary" className="bg-indigo-600 hover:bg-indigo-700">儲存</Button>
+                                    <Button type="submit" className="bg-purple-600 hover:bg-purple-700">儲存照會單</Button>
                                 </div>
                              </form>
                         </Card>
                     )}
 
-                    <div className="space-y-4">
+                    <div className="space-y-3">
                         {cases.map(item => (
-                            <Card key={item.id} className="hover:shadow-lg transition-shadow border-l-4 border-l-indigo-500">
-                                <div className="flex justify-between items-start mb-2">
+                            <div key={item.id} className="bg-white p-5 rounded-3xl shadow-sm border border-gray-100 flex justify-between items-center hover:shadow-md transition-shadow">
+                                <div className="flex items-center gap-4">
+                                    <div className="bg-purple-100 text-purple-700 font-bold w-12 h-12 rounded-2xl flex items-center justify-center tracking-tighter text-sm">{item.serviceCode}</div>
                                     <div>
-                                        <h3 className="font-bold text-lg flex items-center gap-2">
-                                            {item.name} 
-                                            <span className="text-xs bg-indigo-100 text-indigo-800 px-2 py-0.5 rounded-full">{item.serviceCode}</span>
-                                        </h3>
-                                        <div className="text-sm text-gray-500 mt-1">{item.serviceUnit} | {item.profession.join(', ')}</div>
-                                    </div>
-                                    <div className="flex gap-2">
-                                        <Button variant="ghost" onClick={() => { setEditingId(item.id); setFormData(item); setShowForm(true); }} className="px-2 py-1"><Pencil size={16}/></Button>
-                                        <Button variant="ghost" onClick={() => setDeleteId(item.id)} className="px-2 py-1 text-red-400"><Trash2 size={16}/></Button>
+                                        <h3 className="font-semibold text-gray-900 text-lg">{item.name}</h3>
+                                        <p className="text-sm text-apple-textSecondary flex items-center gap-1.5"><Calendar size={14}/> 照會日: {formatDate(item.referralDate, true)}</p>
                                     </div>
                                 </div>
-                                <div className="grid grid-cols-2 gap-2 text-sm mt-3 pt-3 border-t border-gray-100">
-                                    <div className="p-2 bg-gray-50 rounded">
-                                        <div className="text-xs text-gray-400">照會日</div>
-                                        <div className="font-medium">{formatDate(item.referralDate, true)}</div>
-                                    </div>
-                                    <div className={`p-2 rounded ${item.firstServiceDate ? 'bg-green-50 text-green-800' : 'bg-red-50 text-red-800'}`}>
-                                        <div className="text-xs opacity-70">首次服務</div>
-                                        <div className="font-medium">{item.firstServiceDate ? formatDate(item.firstServiceDate, true) : '未執行'}</div>
-                                    </div>
-                                </div>
-                                {(item.firstServiceDate && item.firstReportDate) && (
-                                    <div className="mt-2 text-xs flex justify-between items-center text-blue-600 bg-blue-50 p-2 rounded">
-                                        <span>報告截止: {item.firstReportDate}</span>
-                                        <a href={generateGoogleCalendarLink(`[報告] ${item.name} 專服報告`, `繳交期限`, '', item.firstReportDate, null, true)} target="_blank">
-                                            <CalendarCheck size={14}/>
-                                        </a>
-                                    </div>
-                                )}
-                            </Card>
-                        ))}
-                    </div>
-
-                    {modalType && (
-                        <OptionEditor 
-                            title={modalType === 'unit' ? '服務單位' : '專業職種'} 
-                            options={modalType === 'unit' ? units : profs} 
-                            onAdd={val => modalType === 'unit' ? setUnits(p => [...p, val]) : setProfs(p => [...p, val])} 
-                            onDelete={val => modalType === 'unit' ? setUnits(p => p.filter(i => i !== val)) : setProfs(p => p.filter(i => i !== val))} 
-                            onClose={() => setModalType(null)} 
-                        />
-                    )}
-
-                    {/* 刪除確認 Modal */}
-                    {deleteId && (
-                        <Modal title="確認刪除" onClose={() => setDeleteId(null)}>
-                            <div className="p-2">
-                                <p className="mb-6 text-gray-600">確定要刪除這筆專服案件嗎？此動作無法復原。</p>
-                                <div className="flex justify-end gap-3">
-                                    <Button variant="ghost" onClick={() => setDeleteId(null)}>取消</Button>
-                                    <Button variant="danger" onClick={confirmDelete}>確定刪除</Button>
-                                </div>
+                                <button onClick={() => setCases(cases.filter(c => c.id !== item.id))} className="text-gray-300 hover:text-red-500 bg-gray-50 p-2.5 rounded-full transition-colors"><Trash2 size={18}/></button>
                             </div>
-                        </Modal>
-                    )}
+                        ))}
+                        {cases.length === 0 && <div className="text-center text-apple-textSecondary py-12 bg-gray-50/50 rounded-3xl border border-dashed border-gray-200">無進行中的專服案件</div>}
+                    </div>
                 </div>
             );
         }
 
         function AssistiveDeviceCalculator() {
-            // 簡易版輔具清單展示與計算
-            const [selectedType, setSelectedType] = useState('ltc'); // ltc or dis
+            const [selectedType, setSelectedType] = useState('ltc');
             const [cart, setCart] = useState([]);
             const db = selectedType === 'ltc' ? LTC_DEVICES_DB : DISABILITY_DEVICES_DB;
             const addItem = (item) => setCart([...cart, { ...item, uid: Date.now() }]);
 
             return (
-                <div className="animate-fade-in space-y-6">
-                    <Card>
-                        <div className="flex gap-2 mb-4 bg-gray-100 p-1 rounded-lg">
-                            <button onClick={() => { setSelectedType('ltc'); setCart([]); }} className={`flex-1 py-2 rounded-md font-bold transition-all ${selectedType==='ltc' ? 'bg-white shadow text-teal-700' : 'text-gray-500'}`}>長照 E/F 碼</button>
-                            <button onClick={() => { setSelectedType('dis'); setCart([]); }} className={`flex-1 py-2 rounded-md font-bold transition-all ${selectedType==='dis' ? 'bg-white shadow text-purple-700' : 'text-gray-500'}`}>身障輔具</button>
-                        </div>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-60 overflow-y-auto">
-                            {db.map(item => (
-                                <button key={item.id} onClick={() => addItem(item)} className="p-3 border rounded-lg text-left hover:bg-gray-50 flex justify-between group">
-                                    <span className="text-sm font-medium">{item.name}</span>
-                                    <Plus size={20} className="text-gray-300 group-hover:text-teal-600"/>
-                                </button>
-                            ))}
-                        </div>
-                    </Card>
-                    <div className="space-y-2">
-                        {cart.map(item => (
-                            <div key={item.uid} className="bg-white p-3 rounded-lg border shadow-sm flex justify-between items-center">
-                                <div>
-                                    <div className="font-bold text-gray-700">{item.name}</div>
-                                    <div className="text-xs text-gray-500">補助上限: ${item.max.toLocaleString()} / {item.unit}</div>
+                <div className="animate-spring-up space-y-6">
+                    <div className="mb-4">
+                        <h2 className="text-2xl font-bold text-gray-900 tracking-tight">輔具項目查詢 (113年新制)</h2>
+                        <p className="text-sm text-apple-textSecondary mt-1">查詢新制 E/F 碼額度與加入待辦清單</p>
+                    </div>
+
+                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <Card noPadding className="flex flex-col bg-white">
+                            <div className="p-4 border-b border-gray-100 bg-gray-50/50">
+                                <SegmentedControl options={[{label:'長照 E/F 碼', value:'ltc'}, {label:'身障輔具', value:'dis'}]} value={selectedType} onChange={(v) => {setSelectedType(v); setCart([]);}} />
+                            </div>
+                            <div className="h-[400px] overflow-y-auto p-4 space-y-2 custom-scrollbar">
+                                {db.map(item => (
+                                    <button key={item.id} onClick={() => addItem(item)} className="w-full p-4 border border-gray-100 rounded-2xl text-left hover:bg-gray-50 transition-colors flex justify-between items-center group active-scale">
+                                        <div>
+                                            <div className="font-semibold text-gray-800 text-sm">{item.name}</div>
+                                            <div className="text-[11px] text-apple-textSecondary mt-1 uppercase tracking-wider">上限 ${item.max.toLocaleString()} / {item.unit}</div>
+                                        </div>
+                                        <Plus size={20} className="text-gray-300 group-hover:text-apple-blue transition-colors"/>
+                                    </button>
+                                ))}
+                            </div>
+                        </Card>
+
+                        <div className="space-y-4">
+                            <h3 className="font-semibold text-lg text-gray-900 px-2">欲申請清單</h3>
+                            {cart.map(item => (
+                                <div key={item.uid} className="bg-white p-4 rounded-3xl border border-gray-100 shadow-sm flex justify-between items-center animate-fade-in">
+                                    <div>
+                                        <div className="font-semibold text-gray-800 text-sm">{item.name}</div>
+                                        <div className="text-[11px] text-apple-blue font-medium mt-1">${item.max.toLocaleString()}</div>
+                                    </div>
+                                    <button onClick={() => setCart(c => c.filter(i => i.uid !== item.uid))} className="text-gray-300 hover:text-red-500 bg-gray-50 p-2 rounded-full"><Trash2 size={16}/></button>
                                 </div>
-                                <button onClick={() => setCart(c => c.filter(i => i.uid !== item.uid))} className="text-red-400"><Trash2 size={18}/></button>
-                            </div>
-                        ))}
-                        {cart.length > 0 && (
-                            <div className="p-4 bg-gray-800 text-white rounded-lg flex justify-between">
-                                <span>預估總補助上限</span>
-                                <span className="font-bold text-xl">${cart.reduce((a,b)=>a+b.max,0).toLocaleString()}</span>
-                            </div>
-                        )}
+                            ))}
+                            {cart.length > 0 ? (
+                                <div className="p-6 bg-gray-900 text-white rounded-[24px] flex justify-between items-end shadow-lg shadow-gray-900/20 mt-6">
+                                    <span className="font-medium text-sm text-gray-300">預估總額度需求</span>
+                                    <span className="font-bold text-3xl tracking-tight">${cart.reduce((a,b)=>a+b.max,0).toLocaleString()}</span>
+                                </div>
+                            ) : (
+                                <div className="text-center text-sm text-apple-textSecondary py-10 bg-gray-50/50 rounded-[24px] border border-dashed border-gray-200">點擊左側加入項目</div>
+                            )}
+                        </div>
                     </div>
                 </div>
             )
         }
 
-        // ==========================================
-        //  主應用程式 (App Shell)
-        // ==========================================
-
         function App() {
-            const [activeModule, setActiveModule] = useState('newCase');
+            const [activeModule, setActiveModule] = useState('service'); 
             const [foreignCaregiver, setForeignCaregiver] = useState(false);
             const [sidebarOpen, setSidebarOpen] = useState(false);
 
             const MENU = [
-                { category: "計算工具箱", items: [
-                    { id: 'newCase', label: '新案額度', icon: <Calendar/>, color: 'text-teal-600' },
-                    { id: 'foreign', label: '外看到案', icon: <Plane/>, color: 'text-emerald-600' },
-                    { id: 'service', label: '服務試算', icon: <ListTodo/>, color: 'text-blue-600' },
-                    { id: 'device', label: '輔具申請', icon: <Package/>, color: 'text-purple-600' },
+                { category: "試算工具", items: [
+                    { id: 'newCase', label: '新案額度', icon: <Calendar/> },
+                    { id: 'foreign', label: '外看到案', icon: <Plane/> },
+                    { id: 'service', label: '服務安排', icon: <ListTodo/> },
+                    { id: 'device', label: '輔具申請', icon: <Package/> },
                 ]},
-                { category: "個案管理系統", items: [
-                    { id: 'transport', label: '交通預約', icon: <Car/>, color: 'text-orange-600' },
-                    { id: 'prof', label: '專服追蹤', icon: <Stethoscope/>, color: 'text-indigo-600' },
+                { category: "追蹤管理", items: [
+                    { id: 'transport', label: '交通預約', icon: <Car/> },
+                    { id: 'prof', label: '專服照會', icon: <Stethoscope/> },
                 ]}
             ];
 
@@ -1698,83 +1094,66 @@
                     case 'device': return <AssistiveDeviceCalculator />;
                     case 'transport': return <TransportManager />;
                     case 'prof': return <ProfessionalManager />;
-                    default: return <div>建構中</div>;
+                    default: return <div className="text-center text-apple-textSecondary mt-20 font-medium">功能建置中...</div>;
                 }
             };
 
             return (
-                <div className="flex min-h-screen text-gray-800">
-                    {/* Mobile Overlay */}
-                    {sidebarOpen && <div className="fixed inset-0 bg-black/30 z-40 md:hidden backdrop-blur-sm" onClick={() => setSidebarOpen(false)}></div>}
+                <div className="flex h-screen overflow-hidden text-apple-text bg-[#f5f5f7]">
+                    <div className={`fixed inset-0 bg-black/20 z-40 md:hidden backdrop-blur-sm transition-opacity duration-300 ${sidebarOpen ? 'opacity-100' : 'opacity-0 pointer-events-none'}`} onClick={() => setSidebarOpen(false)}></div>
 
-                    {/* Sidebar */}
-                    <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white shadow-2xl transform transition-transform duration-300 md:translate-x-0 md:static md:shadow-none border-r border-gray-200 ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
-                        <div className="p-6 h-full flex flex-col">
-                            <div className="flex items-center gap-3 mb-8">
-                                <div className="bg-gradient-to-br from-teal-500 to-indigo-600 text-white p-2 rounded-lg shadow-lg">
-                                    <ClipboardList size={24} />
-                                </div>
-                                <div>
-                                    <h1 className="text-xl font-bold tracking-tight text-gray-800">長照整合系統</h1>
-                                    <p className="text-xs text-gray-400 font-medium">Professional Tool v3.0</p>
-                                </div>
-                            </div>
+                    <div className={`fixed inset-y-0 left-0 z-50 w-64 bg-white/80 backdrop-blur-xl border-r border-gray-200/50 transform transition-transform duration-300 md:translate-x-0 md:static flex flex-col ${sidebarOpen ? 'translate-x-0' : '-translate-x-full'}`}>
+                        <div className="pt-10 pb-6 px-6">
+                            <h1 className="text-lg font-bold tracking-tight text-gray-900">長照整合管理</h1>
+                            <p className="text-[11px] text-apple-textSecondary font-semibold tracking-wider mt-1 uppercase">LTC Pro Workspace</p>
+                        </div>
 
-                            <nav className="flex-1 space-y-6 overflow-y-auto">
-                                {MENU.map((group, idx) => (
-                                    <div key={idx}>
-                                        <h3 className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-3 px-3">{group.category}</h3>
-                                        <div className="space-y-1">
-                                            {group.items.map(item => (
+                        <nav className="flex-1 overflow-y-auto px-3 space-y-6 custom-scrollbar pb-6">
+                            {MENU.map((group, idx) => (
+                                <div key={idx}>
+                                    <h3 className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-2 px-3">{group.category}</h3>
+                                    <div className="space-y-1">
+                                        {group.items.map(item => {
+                                            const isActive = activeModule === item.id;
+                                            return (
                                                 <button 
                                                     key={item.id}
                                                     onClick={() => { setActiveModule(item.id); setSidebarOpen(false); }}
-                                                    className={`w-full flex items-center px-3 py-2.5 rounded-lg transition-all duration-200 group ${activeModule === item.id ? 'bg-gray-100 shadow-inner' : 'hover:bg-gray-50'}`}
+                                                    className={`w-full flex items-center px-3 py-2.5 rounded-2xl transition-all duration-200 text-[15px] font-medium active-scale ${isActive ? 'bg-apple-blue text-white shadow-md shadow-blue-500/20' : 'text-gray-600 hover:bg-gray-100/80 hover:text-gray-900'}`}
                                                 >
-                                                    <span className={`${activeModule === item.id ? item.color : 'text-gray-400 group-hover:text-gray-600'} mr-3`}>{item.icon}</span>
-                                                    <span className={`font-medium ${activeModule === item.id ? 'text-gray-900' : 'text-gray-600'}`}>{item.label}</span>
-                                                    {activeModule === item.id && <div className="ml-auto w-1.5 h-1.5 rounded-full bg-teal-500"></div>}
+                                                    <span className={`mr-3 ${isActive ? 'text-white' : 'text-gray-400'}`}>{item.icon}</span>
+                                                    {item.label}
                                                 </button>
-                                            ))}
-                                        </div>
+                                            )
+                                        })}
                                     </div>
-                                ))}
-                            </nav>
+                                </div>
+                            ))}
+                        </nav>
 
-                            <div className="mt-auto pt-6 border-t border-gray-100">
-                                <label className="flex items-center cursor-pointer p-3 rounded-lg bg-indigo-50 border border-indigo-100 hover:bg-indigo-100 transition-colors">
-                                    <input 
-                                        type="checkbox" 
-                                        checked={foreignCaregiver} 
-                                        onChange={e => setForeignCaregiver(e.target.checked)}
-                                        className="w-5 h-5 text-indigo-600 rounded border-gray-300 focus:ring-indigo-500 accent-indigo-600"
-                                    />
-                                    <div className="ml-3">
-                                        <span className="block text-sm font-bold text-gray-700">聘有外籍看護</span>
-                                        <span className="block text-xs text-indigo-400">額度自動計算 30%</span>
-                                    </div>
-                                </label>
-                            </div>
+                        <div className="p-4 border-t border-gray-200/50">
+                            <label className="flex items-center cursor-pointer p-3.5 rounded-[20px] bg-gray-50 hover:bg-gray-100 transition-colors border border-gray-200/60 active-scale">
+                                <div className="relative inline-block w-10 mr-3 align-middle select-none transition duration-200 ease-in">
+                                    <input type="checkbox" checked={foreignCaregiver} onChange={e => setForeignCaregiver(e.target.checked)} className="toggle-checkbox absolute block w-5 h-5 rounded-full bg-white border-4 border-gray-300 appearance-none cursor-pointer transition-transform duration-200 ease-in-out z-10" style={{ transform: foreignCaregiver ? 'translateX(100%)' : 'translateX(0)', borderColor: foreignCaregiver ? '#007aff' : '#e5e7eb', boxShadow: '0 2px 5px rgba(0,0,0,0.15)' }}/>
+                                    <div className={`toggle-label block overflow-hidden h-5 rounded-full cursor-pointer transition-colors duration-200 ease-in-out ${foreignCaregiver ? 'bg-apple-blue' : 'bg-gray-200'}`}></div>
+                                </div>
+                                <div>
+                                    <span className="block text-[13px] font-bold text-gray-800">聘用外籍看護</span>
+                                    <span className="block text-[10px] text-apple-textSecondary font-medium mt-0.5 tracking-wide">額度自動計算 30%</span>
+                                </div>
+                            </label>
                         </div>
                     </div>
 
-                    {/* Main Content */}
-                    <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-                        <header className="bg-white/80 backdrop-blur-md border-b border-gray-200 p-4 sticky top-0 z-30 md:hidden flex justify-between items-center">
-                            <div className="font-bold text-gray-700">長照整合系統</div>
-                            <button onClick={() => setSidebarOpen(true)} className="p-2 text-gray-600 hover:bg-gray-100 rounded-lg"><Menu/></button>
+                    <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+                        <header className="bg-white/80 backdrop-blur-xl border-b border-gray-200/50 p-4 sticky top-0 z-30 md:hidden flex justify-between items-center">
+                            <button onClick={() => setSidebarOpen(true)} className="p-2 -ml-2 text-apple-blue rounded-full active-scale"><MenuIcon/></button>
+                            <div className="font-bold text-gray-900 tracking-tight">LTC Pro</div>
+                            <div className="w-8"></div>
                         </header>
                         
-                        <main className="flex-1 overflow-y-auto p-4 md:p-8 scroll-smooth">
-                            <div className="max-w-5xl mx-auto">
-                                <div className="mb-6 flex items-center justify-between">
-                                    <h2 className="text-2xl font-bold text-gray-800">
-                                        {MENU.flatMap(g => g.items).find(i => i.id === activeModule)?.label}
-                                    </h2>
-                                    <div className="text-sm text-gray-400 hidden sm:block">
-                                        {new Date().toLocaleDateString()}
-                                    </div>
-                                </div>
+                        <main className="flex-1 overflow-y-auto p-4 md:p-10 scroll-smooth custom-scrollbar relative z-10">
+                            <div className="max-w-6xl mx-auto pb-12">
                                 {renderContent()}
                             </div>
                         </main>
