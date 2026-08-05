@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>長照專業整合管理系統 - 輔具新制</title>
+    <title>長照專業整合管理系統 - 輔具新制與照顧者壓力檢測</title>
     
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
@@ -163,6 +163,7 @@
         const Activity = (props) => <IconBase {...props}><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></IconBase>;
         const FileText = (props) => <IconBase {...props}><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" x2="8" y1="13" y2="13"/><line x1="16" x2="8" y1="17" y2="17"/><line x1="10" x2="8" y1="9" y2="9"/></IconBase>;
         const Eraser = (props) => <IconBase {...props}><path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/></IconBase>;
+        const HeartPulse = (props) => <IconBase {...props}><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/><path d="M3.22 12H9.5l.5-1 2 4.5 2-7 1.5 3.5h5.27"/></IconBase>;
 
         const Button = ({ children, onClick, variant = 'primary', className = '', disabled, ...props }) => {
             const baseStyle = "px-5 py-2.5 rounded-full font-medium transition-all duration-300 flex items-center justify-center gap-2 active-scale text-sm";
@@ -261,9 +262,7 @@
             '西區': ['導明里', '自強里', '翠岱里', '致遠里', '美源里', '福民里', '湖內里', '光路里', '車店里', '獅子里', '紅瓦里', '保安里', '新厝里', '北湖里', '下埤里', '竹村里', '大溪里', '鳥岫里', '合雲里', '北新里', '書院里', '新西里', '培元里', '垂楊里', '西榮里', '國華里', '番社里', '慶安里', '後驛里', '重興里', '新工里', '香湖里', '湖邊里', '北榮里', '竹圍里', '福全里', '西平里', '磚磘里', '港坪里', '頭港里', '劉厝里', '新富里', '文化里', '永和里']
         };
 
-        // ★ 根據長照輔具新制PDF更新 F碼 列表 (E碼維持原規定不變)
         const LTC_DEVICES_DB = [
-          // E碼未修正，依原規定
           { id: 'EA01', name: 'EA01 馬桶增高器/便盆椅/沐浴椅', max: 1200, unit: '個' },
           { id: 'EB01', name: 'EB01 單支柺杖-不鏽鋼', max: 1000, unit: '支' },
           { id: 'EB02', name: 'EB02 單支柺杖-鋁製', max: 500, unit: '支' },
@@ -311,14 +310,12 @@
           { id: 'EH03', name: 'EH03 照顧床附加B(電動升降)', max: 5000, unit: '式' },
           { id: 'EH04', name: 'EH04 爬梯機(單趟)', max: 700, unit: '趟(租)' },
           { id: 'EH05', name: 'EH05 爬梯機(月)', max: 4000, unit: '月(租)' },
-          
-          // ★ 新制 F 碼無障礙環境改善修繕/設備 (依據對照表更新並預估合理上限)
           { id: 'FA08', name: 'FA08 居家無障礙修繕-反光貼條或消光處理', max: 3000, unit: '處' },
           { id: 'FA13', name: 'FA13 居家無障礙修繕-水龍頭(單處)(新增、改換)', max: 3000, unit: '處' },
-          { id: 'FA15', name: 'FA15 居家無障礙修繕-改善洗臉台(槽)(單處)(新增、改換、移除-含原處填補)', max: 3000, unit: '處' },
+          { id: 'FA15', name: 'FA15 居家無障礙修繕-改善洗臉台(槽)(單處)', max: 3000, unit: '處' },
           { id: 'FA17', name: 'FA17 居家無障礙修繕-壁掛式淋浴台(單處)', max: 5000, unit: '個' },
-          { id: 'FA18', name: 'FA18 居家無障礙修繕-改善流理台(單處)(新增、改換)', max: 15000, unit: '處' },
-          { id: 'FA19', name: 'FA19 居家無障礙修繕-改善抽油煙機(單處)(位置調整)', max: 1000, unit: '處' },
+          { id: 'FA18', name: 'FA18 居家無障礙修繕-改善流理台(單處)', max: 15000, unit: '處' },
+          { id: 'FA19', name: 'FA19 居家無障礙修繕-改善抽油煙機(單處)', max: 1000, unit: '處' },
           { id: 'FA22', name: 'FA22 居家無障礙修繕-固定式扶手(每十公分)', max: 150, unit: '10cm' },
           { id: 'FA23', name: 'FA23 居家無障礙修繕-可動式扶手(單支)', max: 3600, unit: '支' },
           { id: 'FA24', name: 'FA24 居家無障礙設備-床邊扶手(單處)', max: 3600, unit: '處' },
@@ -327,18 +324,18 @@
           { id: 'FA27', name: 'FA27 居家無障礙設備-非固定式斜坡板B款', max: 5000, unit: '個' },
           { id: 'FA28', name: 'FA28 居家無障礙設備-非固定式斜坡板C款', max: 10000, unit: '個' },
           { id: 'FA29', name: 'FA29 居家無障礙設備-非固定式斜坡板D款', max: 12000, unit: '個' },
-          { id: 'FA30', name: 'FA30 居家無障礙修繕-改善高低差(高度十公分以下)(單處)', max: 3000, unit: '處' },
-          { id: 'FA31', name: 'FA31 居家無障礙修繕-改善高低差(高度二十公分以下)(單處)', max: 5000, unit: '處' },
-          { id: 'FA32', name: 'FA32 居家無障礙修繕-改善高低差(高度三十公分以下)(單處)', max: 7000, unit: '處' },
-          { id: 'FA33', name: 'FA33 居家無障礙修繕-改善高低差(高度超過三十公分)(單處)', max: 10000, unit: '處' },
+          { id: 'FA30', name: 'FA30 居家無障礙修繕-改善高低差(高度10cm以下)', max: 3000, unit: '處' },
+          { id: 'FA31', name: 'FA31 居家無障礙修繕-改善高低差(高度20cm以下)', max: 5000, unit: '處' },
+          { id: 'FA32', name: 'FA32 居家無障礙修繕-改善高低差(高度30cm以下)', max: 7000, unit: '處' },
+          { id: 'FA33', name: 'FA33 居家無障礙修繕-改善高低差(高度超過30cm)', max: 10000, unit: '處' },
           { id: 'FA34', name: 'FA34 居家無障礙修繕-防滑地磚(單處)', max: 3000, unit: '處' },
           { id: 'FA35', name: 'FA35 居家無障礙設備-防滑措施', max: 3000, unit: '處' },
-          { id: 'FA36', name: 'FA36 居家無障礙修繕-隔間(每平方公尺)(新增)', max: 600, unit: 'm²' },
+          { id: 'FA36', name: 'FA36 居家無障礙修繕-隔間(每平方公尺)', max: 600, unit: 'm²' },
           { id: 'FA37', name: 'FA37 居家無障礙修繕-門簡易型(單處)', max: 7000, unit: '處' },
           { id: 'FA38', name: 'FA38 居家無障礙修繕-門進階型(單處)', max: 10000, unit: '處' },
           { id: 'FA39', name: 'FA39 居家無障礙修繕-截水槽(單處)', max: 3000, unit: '處' },
-          { id: 'FA40', name: 'FA40 居家無障礙修繕-改善浴缸(單處)(新增、改換、移除-含原處填補)', max: 7000, unit: '處' },
-          { id: 'FA41', name: 'FA41 居家無障礙修繕-改善馬桶(單處)(新增、改換、移除-含原處填補)', max: 5000, unit: '處' },
+          { id: 'FA40', name: 'FA40 居家無障礙修繕-改善浴缸(單處)', max: 7000, unit: '處' },
+          { id: 'FA41', name: 'FA41 居家無障礙修繕-改善馬桶(單處)', max: 5000, unit: '處' },
           { id: 'FA42', name: 'FA42 居家無障礙修繕-馬桶背靠(單處)', max: 2000, unit: '處' },
           { id: 'FA43', name: 'FA43 居家無障礙設備-移動式身體清洗槽-局部型', max: 2000, unit: '個' },
           { id: 'FA44', name: 'FA44 居家無障礙設備-移動式身體清洗槽-全身型', max: 5000, unit: '個' },
@@ -391,6 +388,218 @@
                 </Modal>
             );
         };
+
+        function CaregiverStressQuiz() {
+            const [answers, setAnswers] = useState({});
+            const [result, setResult] = useState(null);
+            const [errorMsg, setErrorMsg] = useState('');
+
+            const questions = [
+                "1. 您覺得身體不舒服（不爽快）時，還是要照顧他/她？",
+                "2. 您覺得為了照顧他/她，讓您沒有自己的隱私？",
+                "3. 您覺得因為照顧他/她，使得您無法好好照顧其他的家人？",
+                "4. 您覺得當照顧他/她時，您感到很生氣、憤怒？",
+                "5. 您覺得只要您在他/她身邊，他/她就會特別依賴您？",
+                "6. 您覺得因為照顧他/她，影響了您與其他家人或朋友的關係？",
+                "7. 您覺得照顧他/她，讓您對未來感到害怕、不安？",
+                "8. 您覺得因為照顧他/她，使得您的健康狀況變差了？",
+                "9. 您覺得因為照顧他/她，讓您沒有足夠的時間給自己？",
+                "10. 您覺得因為照顧他/她，影響了您的工作或社交活動？",
+                "11. 您覺得照顧他/她，帶給您沉重的經濟負擔？",
+                "12. 您覺得自己似乎可以做得更好，但卻沒做到而感到愧疚？",
+                "13. 您覺得因為照顧他/她，讓您失去了對生活的控制感？",
+                "14. 整體而言，您覺得照顧他/她給您帶來很大的壓力？"
+            ];
+
+            const options = [
+                { text: "從未 (0分)", val: 0 },
+                { text: "很少 (1分)", val: 1 },
+                { text: "有時 (2分)", val: 2 },
+                { text: "常常 (3分)", val: 3 }
+            ];
+
+            const handleSelect = (qIndex, value) => {
+                setAnswers(prev => ({ ...prev, [qIndex]: value }));
+                if (errorMsg) setErrorMsg('');
+            };
+
+            const calculateScore = () => {
+                const unanswered = [];
+                for (let i = 0; i < questions.length; i++) {
+                    if (answers[i] === undefined) {
+                        unanswered.push(i + 1);
+                    }
+                }
+
+                if (unanswered.length > 0) {
+                    setErrorMsg(`尚有 ${unanswered.length} 題未完成（第 ${unanswered.join('、')} 題）`);
+                    return;
+                }
+
+                let total = 0;
+                Object.values(answers).forEach(val => { total += val; });
+
+                let level = 0;
+                let title = '';
+                let adviceHtml = null;
+                let bgGradient = '';
+
+                if (total === 0) {
+                    level = 0;
+                    title = "狀態：非常好";
+                    bgGradient = "from-emerald-500 to-green-600";
+                    adviceHtml = (
+                        <div className="space-y-2 text-sm text-gray-700">
+                            <p className="font-bold text-green-700 text-base">【專家建議】</p>
+                            <p>非常好！您已經能夠克服照顧上所面臨的各種問題與壓力。希望您能維持當前良好的生活調適狀態。</p>
+                            <p>照顧是一條漫長的路，也歡迎您主動與家總聯絡分享寶貴經驗，幫助更多照顧者擁有優質的生活品質！</p>
+                        </div>
+                    );
+                } else if (total >= 1 && total <= 13) {
+                    level = 1;
+                    title = "狀態：調適良好（輕微壓力）";
+                    bgGradient = "from-teal-500 to-cyan-600";
+                    adviceHtml = (
+                        <div className="space-y-2 text-sm text-gray-700">
+                            <p className="font-bold text-teal-700 text-base">【專家建議】</p>
+                            <p>您調適得很好，請繼續保持下去！不過照顧的路是很漫長的，建議您：</p>
+                            <ul className="list-disc pl-5 space-y-1 mt-1">
+                                <li>可以選擇參加家庭照顧者支持活動，定期讓自己暫時離開照顧環境。</li>
+                                <li>維持原有的社交活動與休閒嗜好，給自己喘息的時間。</li>
+                                <li>每天稱讚與鼓勵自己，肯定照顧工作的價值。</li>
+                            </ul>
+                        </div>
+                    );
+                } else if (total >= 14 && total <= 25) {
+                    level = 2;
+                    title = "狀態：小心！出現壓力徵兆（中度壓力）";
+                    bgGradient = "from-amber-500 to-orange-600";
+                    adviceHtml = (
+                        <div className="space-y-2 text-sm text-gray-700">
+                            <p className="font-bold text-orange-700 text-base">【專家建議】</p>
+                            <p>小心喔！您已經開始出現一些壓力的徵兆，請注意不要忽視身體與情緒的警訊：</p>
+                            <ul className="list-disc pl-5 space-y-1 mt-1">
+                                <li><strong>善用社會資源：</strong>強烈建議利用政府長照2.0或民間單位的喘息服務、居家照顧，以減輕負荷。</li>
+                                <li><strong>尋求團隊支持：</strong>不要孤軍奮戰，適度向家人或朋友提出協助請求。</li>
+                                <li><strong>關注自身健康：</strong>注意是否出現失眠、易怒或情緒低落，適時給自己放假喘息。</li>
+                            </ul>
+                        </div>
+                    );
+                } else {
+                    level = 3;
+                    title = "狀態：糟糕！負擔過重（重度壓力）";
+                    bgGradient = "from-rose-500 to-red-600";
+                    adviceHtml = (
+                        <div className="space-y-2 text-sm text-gray-700">
+                            <p className="font-bold text-red-700 text-base">【專家建議】</p>
+                            <p>糟糕！您目前承受著相當沉重的負擔，繼續單打獨鬥可能會被壓力壓垮！</p>
+                            <ul className="list-disc pl-5 space-y-1 mt-1">
+                                <li><strong>立即尋求專業協助：</strong>強烈建議您立即撥打 <strong>0800-50-7272</strong> 照顧者專線，尋求專業社工或心理諮商資源。</li>
+                                <li><strong>引進外部照顧資源：</strong>立即安排申請長照喘息、居家服務或機構住宿，讓自己有喘息的機會。</li>
+                                <li><strong>確保雙方生活品質：</strong>照顧好自己才能照顧好家人，別讓自己陷入絕境。</li>
+                            </ul>
+                        </div>
+                    );
+                }
+
+                setResult({ total, title, level, adviceHtml, bgGradient });
+            };
+
+            const resetQuiz = () => {
+                setAnswers({});
+                setResult(null);
+                setErrorMsg('');
+            };
+
+            return (
+                <div className="animate-spring-up space-y-6 max-w-4xl mx-auto">
+                    <div className="bg-gradient-to-r from-teal-700 to-teal-500 text-white rounded-[28px] p-6 shadow-apple">
+                        <div className="flex items-center gap-3 mb-2">
+                            <HeartPulse size={26} />
+                            <h2 className="text-2xl font-bold tracking-tight">家庭照顧者壓力自我測驗</h2>
+                        </div>
+                        <p className="text-sm opacity-90 leading-relaxed">
+                            參考「中華民國家庭照顧者關懷總會」照顧者壓力量表，幫助您檢視目前的照顧負擔與身心狀況。
+                        </p>
+                    </div>
+
+                    <div className="bg-amber-50 border-l-4 border-amber-500 text-amber-900 p-4 rounded-r-2xl text-xs sm:text-sm leading-relaxed">
+                        <strong>注意事項：</strong>請根據您最近的實際照顧感受進行勾選。若當壓力過度沉重，嚴重影響睡眠、食慾、情緒、甚至有輕生意念等持續兩週以上者，請務必尋求專業醫療或諮商人員的協助。
+                    </div>
+
+                    <div className="space-y-4">
+                        {questions.map((q, idx) => (
+                            <Card key={idx} className="border border-gray-100 hover:border-teal-200 transition-colors">
+                                <div className="flex gap-3 mb-3">
+                                    <span className="w-6 h-6 rounded-full bg-teal-100 text-teal-700 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
+                                        {idx + 1}
+                                    </span>
+                                    <p className="font-semibold text-gray-800 text-sm sm:text-base leading-snug">{q.substring(q.indexOf('.') + 1)}</p>
+                                </div>
+                                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pl-9">
+                                    {options.map((opt) => {
+                                        const isSelected = answers[idx] === opt.val;
+                                        return (
+                                            <button
+                                                key={opt.val}
+                                                type="button"
+                                                onClick={() => handleSelect(idx, opt.val)}
+                                                className={`py-2 px-3 rounded-xl border text-xs sm:text-sm font-medium transition-all duration-200 flex items-center justify-center gap-2 ${
+                                                    isSelected
+                                                        ? 'bg-teal-600 text-white border-teal-600 shadow-sm font-semibold'
+                                                        : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+                                                }`}
+                                            >
+                                                {opt.text}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </Card>
+                        ))}
+                    </div>
+
+                    {errorMsg && (
+                        <div className="p-4 bg-red-50 text-red-600 font-medium text-sm rounded-2xl border border-red-200 text-center animate-fade-in">
+                            {errorMsg}
+                        </div>
+                    )}
+
+                    <Button
+                        onClick={calculateScore}
+                        className="w-full py-4 text-base font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-lg shadow-teal-600/20 rounded-2xl"
+                    >
+                        計算結果與查看建議
+                    </Button>
+
+                    {result && (
+                        <div className="space-y-6 pt-2 animate-spring-up">
+                            <Card className="overflow-hidden p-0 border-0 shadow-apple-lg">
+                                <div className={`bg-gradient-to-r ${result.bgGradient} p-8 text-white text-center`}>
+                                    <div className="text-5xl font-extrabold mb-2 tracking-tight">{result.total} 分</div>
+                                    <div className="text-xl font-bold">{result.title}</div>
+                                </div>
+                                <div className="p-6 bg-white space-y-6">
+                                    <div className="p-5 bg-gray-50 rounded-2xl border border-gray-100">
+                                        {result.adviceHtml}
+                                    </div>
+
+                                    <div className="p-5 bg-red-50 border border-red-200 rounded-2xl text-center text-red-900 space-y-1">
+                                        <p className="text-xs sm:text-sm">如需尋求照顧資源或傾訴照顧壓力，歡迎撥打：</p>
+                                        <p className="text-xl sm:text-2xl font-bold text-red-600">家庭照顧者關懷專線：0800-50-7272</p>
+                                        <p className="text-xs text-red-500">（有你，真好真好｜服務時間：週一至週五 09:00 - 17:00）</p>
+                                    </div>
+
+                                    <Button variant="secondary" onClick={resetQuiz} className="w-full py-3 font-semibold">
+                                        重新測驗
+                                    </Button>
+                                </div>
+                            </Card>
+                        </div>
+                    )}
+                </div>
+            );
+        }
 
         function NewCaseCalculator({ foreignCaregiver }) {
           const [calcType, setCalcType] = useState('daycare');
@@ -1080,6 +1289,9 @@
                     { id: 'service', label: '服務安排', icon: <ListTodo/> },
                     { id: 'device', label: '輔具申請', icon: <Package/> },
                 ]},
+                { category: "評估與檢測", items: [
+                    { id: 'caregiverStress', label: '照顧者壓力測驗', icon: <HeartPulse/> },
+                ]},
                 { category: "追蹤管理", items: [
                     { id: 'transport', label: '交通預約', icon: <Car/> },
                     { id: 'prof', label: '專服照會', icon: <Stethoscope/> },
@@ -1092,6 +1304,7 @@
                     case 'foreign': return <ForeignCalcCalculator />;
                     case 'service': return <ServiceItemCalculator foreignCaregiver={foreignCaregiver} />;
                     case 'device': return <AssistiveDeviceCalculator />;
+                    case 'caregiverStress': return <CaregiverStressQuiz />;
                     case 'transport': return <TransportManager />;
                     case 'prof': return <ProfessionalManager />;
                     default: return <div className="text-center text-apple-textSecondary mt-20 font-medium">功能建置中...</div>;
